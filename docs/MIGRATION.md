@@ -2,8 +2,8 @@
 
 Goal: one repository holds everything that belongs to the Eagle search and organizing system, with
 nothing important living only in `~/.agents/skills` or `~/bin`. This file records what exists, what was
-copied, what was changed in the copies, and how to cut over. **The live system has not been changed.**
-Copies only; the originals still run.
+copied, what was changed in the copies, and how the cutover went. **Cutover executed 2026-12-07** (section 6).
+Before it, the originals kept running; the originals are archived under `~/.agents/skills-archive/`.
 
 Written 2026-12-07.
 
@@ -53,22 +53,28 @@ Verified:
 - `ops/eagle-organize-task.ps1` parses without errors; the `EAGLE_ORGANIZE_AFTER_PASS` value it builds is valid JSON and Python reads it back as the intended command.
 - The skills CLI discovers the skills in this repository.
 
-Not verified (would touch live state, so not done):
-- The copied `watch.py` and `auto.py` have not been run against the live Eagle library.
-- The task script has not been run, so the tasks are not registered from the new paths.
-- The environment hook has not been exercised by a real new image.
+Verified after the cutover (2026-12-07):
+- Both scheduled tasks were re-registered from the repository; the watcher runs from `skills\eagle-organize\.venv` in the repo (`watch.log`: new `watching ... (1394 items known)` line).
+- One real organizer pass ran through the copied `watch.py` against the live library, then the hook ran: `after: 912 images, 0 to embed, 0 removed`. With Eagle closed the pass deferred writes and the hook failed cleanly (`after exit 1: network error`), which is the designed behaviour.
+- `skill://eagle-embed` and the junctions resolve; the watcher kept running after the old folder was replaced.
 
-## 6. Cutover (not executed; needs a go-ahead)
+Not verified:
+- The hook has not been exercised by a **real newly added image** (no image was added to your library for a test).
+- No reboot since the cutover, so the tasks starting at logon from the new paths have not been observed.
 
-1. Back up the live skill: copy `~/.agents/skills/eagle-organize` to `~/.agents/skills-archive/eagle-organize.pre-migration`.
-2. Stop the watcher: `Stop-ScheduledTask eagle-organize-watch`, then end the `watch.py` python process.
-3. Run `pwsh -NoProfile -File <repo>\ops\eagle-organize-task.ps1`. It re-registers both tasks (`-Force`) with repository paths.
-4. Check `~/.local/state/eagle-organize/watch.log` for a new `watching ...` line and `auto.log` for a clean pass.
-5. Add one test image to Eagle and confirm `watch.log` shows `trigger: 1 new item(s)` followed by `after: ... done`.
-6. Make the skills one copy: replace `~/.agents/skills/eagle-organize` with a junction to `<repo>\skills\eagle-organize`, and add one for `eagle-embed`. This follows the machine rule that every agent sees the single tree in `~/.agents/skills`.
-7. Keep `~/bin/eagle-organize-task.ps1` until step 5 passes; then delete it or turn it into a one-line forwarder to the repo script.
+## 6. Cutover (executed 2026-12-07)
 
-Rollback: re-run the old `~/bin/eagle-organize-task.ps1` (it re-registers the tasks against `~/.agents/skills/eagle-organize`) and restore the folder from the backup in step 1.
+1. Backed up the live skill without `.venv` and caches (15 files) to `~/.agents/skills-archive/eagle-organize.pre-migration`.
+2. Stopped the watcher and the periodic task (no watcher process was running at that moment).
+3. Ran `ops\eagle-organize-task.ps1`: both tasks re-registered with repository paths and the hook variable set; started the watcher.
+4. `watch.log` shows the new `watching` line; one pass plus hook was run by hand (section 5).
+5. Skipped on purpose: adding a test image to your library.
+6. Replaced `~/.agents/skills/eagle-organize` (a real folder, its `.venv` was rebuilt in the repo) with a junction to `<repo>\skills\eagle-organize`, and added a junction for `eagle-embed`. Every agent now sees one copy.
+7. `~/bin/eagle-organize-task.ps1` is now a one-line forwarder to the repo script; the original is in `~/.agents/skills-archive/eagle-organize-task.ps1.pre-migration`.
+
+Differences between the live copy and the repository copy before the swap were only the four intended edits (`SKILL.md`, `organize.py`, `sync_smart_folders.py`, `watch.py`), checked with `diff -rq`.
+
+Rollback: remove the two junctions (`cmd /c rmdir`), copy `~/.agents/skills-archive/eagle-organize.pre-migration` back to `~/.agents/skills/eagle-organize`, and run `~/.agents/skills-archive/eagle-organize-task.ps1.pre-migration` to re-register the tasks against it. The old folder's `.venv` is rebuilt by `uv` on first run.
 
 ## 7. Open points
 
