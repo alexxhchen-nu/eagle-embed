@@ -21,7 +21,7 @@
     --ink-35: rgba(11, 11, 11, 0.35);
     --card-glass: rgba(252, 252, 252, 0.86);
     --card-chosen: #c2d2f5;
-    --accent-line: rgba(47, 109, 246, 0.55);
+    --accent-line: rgba(47, 109, 246, 0.9);
     --accent-soft: rgba(47, 109, 246, 0.14);
     --accent-soft-hover: rgba(47, 109, 246, 0.24);
 }
@@ -33,7 +33,7 @@
     --ink-35: rgba(242, 242, 242, 0.35);
     --card-glass: rgba(21, 21, 21, 0.86);
     --card-chosen: #2c3957;
-    --accent-line: rgba(91, 140, 255, 0.55);
+    --accent-line: rgba(91, 140, 255, 0.9);
     --accent-soft: rgba(91, 140, 255, 0.16);
     --accent-soft-hover: rgba(91, 140, 255, 0.28);
 }
@@ -108,12 +108,20 @@ dialog.lg-modal .setting-hint { color: var(--ink-70); }
 @media (min-width: 700px) { .result-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .result-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
-/* Settings switch, drawn like the Check button: outlined in the accent, a soft accent fill when on, an accent knob. No white. */
-dialog.lg-modal .lg-switch-track { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--accent-line); }
-dialog.lg-modal .lg-switch-fill { background: var(--accent-soft-hover) !important; box-shadow: inset 0 0 0 1.5px var(--accent-ring); border-radius: 999px; }
-dialog.lg-modal .lg-thumb-face { background: transparent !important; box-shadow: inset 0 0 0 2px var(--accent-line); border-radius: 999px; }
-dialog.lg-modal .lg-switch[aria-checked="true"] .lg-thumb-face { background: var(--accent-ring) !important; box-shadow: none; }
+/* Settings switch, drawn like the Check button but with a clear 2px accent border (a real border, so nothing paints over it). */
+dialog.lg-modal .lg-switch { border: 2px solid var(--accent-ring); box-sizing: border-box; border-radius: 999px; }
+dialog.lg-modal .lg-switch-bed, dialog.lg-modal .lg-switch-track { display: none; }
+dialog.lg-modal .lg-switch-fill { inset: 0; background: var(--accent-soft) !important; border-radius: 999px; }
 dialog.lg-modal .lg-switch-thumb { box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.check-btn { color: var(--accent-ring) !important; border-color: var(--accent-line) !important; background: var(--accent-soft) !important; }
+dialog.lg-modal .lg-thumb-face { background: transparent !important; border: 2px solid var(--accent-ring); box-sizing: border-box; border-radius: 999px; }
+dialog.lg-modal .lg-switch[aria-checked="true"] .lg-thumb-face { background: var(--accent-ring) !important; }
+.check-btn { color: var(--accent-ring) !important; border: 2px solid var(--accent-ring) !important; background: var(--accent-soft) !important; }
 .check-btn:hover { background: var(--accent-soft-hover) !important; }
 :root:not(.dark) .check-btn { color: #1d4ed8 !important; }
+
+/* Clearer outlines on the rest of the surfaces. */
+dialog.lg-modal .lg-modal-card { box-shadow: 0 0 0 1.5px var(--ink-35), 0 24px 60px rgba(0, 0, 0, 0.35) !important; }
+dialog.lg-modal .lg-input { box-shadow: 0 0 0 1.5px var(--ink-35) !important; }
+dialog.lg-modal .lg-input:focus-within { box-shadow: 0 0 0 2px var(--accent-ring) !important; }
+.card:not([data-selected]) { border-color: var(--ink-35); border-width: 1.5px; }
+.card[data-selected] { border-width: 2.5px; }
