@@ -1,139 +1,171 @@
 # eagle-embed: design
 
+Vocabulary follows the `codebase-design` skill: **module** (anything with an interface and an
+implementation), **interface** (everything a caller must know, not just signatures), **seam** (where
+an interface lives and behaviour can be swapped), **adapter** (a thing that satisfies an interface at
+a seam), **depth** (a lot of behaviour behind a small interface).
+
 Status legend: **built** = exists and was run; **planned** = designed here, not written yet.
 
 ## 1. What it is, in plain words
 
 Eagle holds your reference images. Today you find them by folder, tag or name.
 eagle-embed lets you find them by **what they look like**: type "retro hand-drawn poster"
-(in any language) or point at one image and ask for "more like this".
+(any language) or point at one image and ask for "more like this".
 
-How: every image is turned into a "fingerprint" (a list of 1536 numbers) by Google's Gemini
-Embedding 2. Images that look alike get similar fingerprints. A search turns your words into a
-fingerprint too and lists the images whose fingerprints are closest.
+How: every image is turned into a "fingerprint" (1536 numbers) by Google's Gemini Embedding 2.
+Images that look alike get similar fingerprints. A search turns your words into a fingerprint too
+and lists the images whose fingerprints are closest.
 
-## 2. The pieces and what each one does
+## 2. The pieces, for non-technical readers
 
 | Piece | Plain-language job | Status |
 |---|---|---|
-| **Eagle app + library** | Where your images live. Nothing here is ever changed by this tool | existing |
-| **Eagle local API** (`localhost:41595`) | Eagle's front desk: other programs on your PC can ask it for the image list and thumbnails. Only works while Eagle is open | existing |
-| **Gemini Embedding 2** (Google) | The fingerprint maker. Takes an image or a sentence, returns the numbers. Paid per image (about $0.00012) | existing service |
-| **`embeddings.db`** (`D:\Eagle\`) | A notebook of fingerprints, one line per image. About 7.5 MB for 912 images. Can be deleted and rebuilt (about $0.1) | **built** |
-| **`index`** | The clerk. Looks at which images have no fingerprint yet, gets them from Gemini, writes them in the notebook. Skips everything already done | **built** |
-| **`search` / `like`** | The matcher. Compares your question's fingerprint with every image's fingerprint and prints the closest ones | **built** |
-| **Watcher** (`eagle-organize-watch`) | The doorbell. When a new image lands in Eagle it tags/renames it, then asks `index` to fingerprint it | **built** (hook added; not yet exercised by a real new image) |
-| **`serve`** | A small always-on receptionist, see section 3 | **planned** |
+| **Eagle app + library** | Where your images live. This tool never changes them | existing |
+| **Eagle local API** (`localhost:41595`) | Eagle's front desk: other programs on your PC can ask it for the image list and thumbnails. Works only while Eagle is open | existing |
+| **Gemini Embedding 2** (Google) | The fingerprint maker. Takes an image or a sentence, returns the numbers. About $0.00012 per image | existing service |
+| **`embeddings.db`** (`D:\Eagle\`) | A notebook of fingerprints, one line per image (7.5 MB for 912 images). Can be deleted and rebuilt for about $0.1 | **built** |
+| **Indexer** | The clerk. Finds images without a fingerprint, gets one from Gemini, writes it in the notebook. Skips everything already done | **built** (inside one script) |
+| **Searcher** | The matcher. Compares your question's fingerprint with every image's and returns the closest | **built** (inside one script) |
+| **Watcher** (`eagle-organize-watch`) | The doorbell. A new image in Eagle gets tagged and renamed, then the indexer is told | **built** (hook added; not yet exercised by a real new image) |
+| **`serve`** | A small always-on receptionist: other programs send it a web request and get search results back. Listens on your PC only | **planned** |
 | **Eagle plugin** | A search window inside Eagle: search box, thumbnails, click to jump to the image | **planned** |
-| **Flow Launcher plugin / agent (MCP) access** | Other ways to ask the same receptionist | later |
+| **Flow Launcher plugin** | Type `es retro poster` in Flow Launcher and get the results | **planned** |
+| **Agent access (MCP)** | Lets an AI agent search your library | later |
 
-## 3. What is `serve`?
+## 3. Modules
 
-`search` today is a command you type: it starts Python, opens the notebook, asks Gemini about your
-sentence, prints a list, and exits. That is fine for a terminal, but a window inside Eagle
-(JavaScript) cannot easily run Python commands, and every start costs a reload.
+Today everything is one 250-line script. The design below splits it into modules whose interfaces
+stay small, so each piece can change without the others.
 
-`serve` is the same search logic left **running in the background** on your PC. Anything that wants
-a search sends it a small web request and gets a list back:
+### Core modules (inside one Python package)
 
-```
-GET http://127.0.0.1:<port>/search?q=retro+poster&k=20
--> {"results":[{"id":"MX6U...","name":"blue-poster-three-figures","score":0.63}, ...]}
-```
+| Module | Interface (what a caller must know) | Hidden behind it | Adapters at its seam |
+|---|---|---|---|
+| **Library** | `images() -> [ImageRef(id, name, ext, sig)]`; `thumbnail(id) -> JPEG bytes, longest side ≤ 1024`. Raises `LibraryUnavailable` when the source cannot be read. Deleted and non-image items are never returned | Eagle HTTP calls, percent-encoded paths, resizing, RGBA flattening | `EagleApi` (now); `FakeLibrary` (tests); a plain folder of images (possible later) |
+| **Embedder** | `name`, `dim`; `image(bytes) -> vector`; `query(text) -> vector`. Vectors are unit length. Raises `EmbedderError` after its own retries | Gemini REST shape, batching, backoff, the `task: search result \| query:` prefix, renormalising | `GeminiEmbedder` (now); `FakeEmbedder` (tests); Jina or a local model (possible later) |
+| **Store** | `known() -> {id: (sig, model, dim)}`; `put(rows)`; `drop(ids)`; `rename(id, name)`; `vectors(model, dim) -> (ids, names, matrix)`; `version()` changes whenever contents change | SQLite, WAL, BLOB packing, transactions | `SqliteStore` (now); `MemoryStore` (tests) |
+| **Indexer** (deep) | `sync(limit=None) -> Report(embedded, skipped, removed, failed)`. Idempotent. One writer at a time | Diffing by signature, batching 16 at a time, per-batch commit, skipping unreadable images | none: it is a caller of the three modules above |
+| **Searcher** (deep) | `text(q, k) -> [Hit(id, name, score)]`; `similar(id_or_name, k) -> [Hit]`. Sorted by score, best first. Raises `IndexEmpty`, `UnknownItem`, `Ambiguous(names)` | One matrix–vector product, caching the matrix until `Store.version()` changes | none |
 
-It only listens on your own computer (`127.0.0.1`). It is not reachable from the internet or your
-network, and it holds no new data: it reads the same `embeddings.db`.
+The **Indexer and Searcher are the deep modules**: two short interfaces carry almost all of the
+behaviour. Library, Embedder and Store are small adapters-in-waiting: each exists because something
+really varies across it. Each has two adapters (the real one and a test fake), which makes the seam
+real rather than hypothetical. Deletion test: remove Indexer and the diff/batch/skip logic reappears
+in every caller; remove Store and SQL leaks into Indexer and Searcher.
 
-One receptionist, many front doors: the Eagle plugin, Flow Launcher and agents all ask the same
-`serve`. The matching logic exists once.
+### Outer seam: the service interface
 
-## 4. Architecture
+`serve` is an adapter that exposes Indexer and Searcher over HTTP, so callers written in other
+languages (JavaScript in Eagle, Flow Launcher, an agent) can use them. The command-line tool is a
+second adapter that calls the same modules in-process. UIs never touch Store, Embedder or Library.
 
 ```mermaid
-flowchart LR
-  subgraph PC["Your PC"]
-    E[Eagle app + library]
-    API[Eagle local API :41595]
-    W[Watcher: sees new image]
-    IDX[index]
-    DB[(embeddings.db)]
-    SRV[serve :port]
-    CLI[search / like CLI]
-    PLG[Eagle plugin window]
-    FL[Flow Launcher / agents]
+flowchart TB
+  subgraph UI["Adapters at the outer seam (callers)"]
+    CLI[CLI]
+    PLG[Eagle plugin]
+    FL[Flow Launcher plugin]
+    MCP[Agent / MCP]
   end
-  G[Gemini Embedding 2]
-  E --- API
-  W -->|new image| IDX
-  IDX -->|list + thumbnails| API
-  IDX -->|image| G
-  G -->|fingerprint| IDX
-  IDX --> DB
-  CLI --> DB
-  CLI -->|query text| G
-  SRV --> DB
-  SRV -->|query text| G
-  PLG -->|search?q=| SRV
-  FL -->|search?q=| SRV
-  PLG -->|select item id| E
+  SRV[serve: HTTP adapter]
+  subgraph CORE["Core package"]
+    IDX[Indexer]
+    SRC[Searcher]
+    LIB[Library]
+    EMB[Embedder]
+    STO[Store]
+  end
+  EAG[Eagle API :41595]
+  GEM[Gemini Embedding 2]
+  DB[(embeddings.db)]
+  W[Watcher: new image]
+  CLI --> IDX
+  CLI --> SRC
+  PLG --> SRV
+  FL --> SRV
+  MCP --> SRV
+  SRV --> IDX
+  SRV --> SRC
+  W --> IDX
+  IDX --> LIB
+  IDX --> EMB
+  IDX --> STO
+  SRC --> EMB
+  SRC --> STO
+  LIB --> EAG
+  EMB --> GEM
+  STO --> DB
+  PLG -. "select item" .-> EAG
 ```
+
+## 4. The service interface (`serve`, planned)
+
+Read-only, JSON, bound to `127.0.0.1` only (not reachable from the network), no authentication
+because of that. Port is a proposal: `8737`, overridable with `EAGLE_EMBED_PORT`.
+
+| Request | Success | Errors |
+|---|---|---|
+| `GET /health` | `{"model", "dim", "vectors", "eagle": true/false}` | never fails; `eagle:false` when Eagle cannot be reached |
+| `GET /search?q=<text>&k=<n>` | `{"results":[{"id","name","score"}]}` | `400` missing `q`; `503` index empty; `502` Gemini failed |
+| `GET /like?id=<id or name part>&k=<n>` | same shape, the item itself excluded | `404` unknown item; `409` name matches several (body lists them); `503` index empty |
+
+Invariants a caller may rely on:
+- `k` defaults to 20, is capped at 100.
+- Results are sorted by `score` descending; `score` is cosine similarity in [-1, 1].
+- A search made after an indexing run finished sees the new vectors without restarting `serve`.
+- Errors are JSON `{"error": "<message>"}` with the status above.
+- Browser callers need CORS headers; `serve` sends `Access-Control-Allow-Origin: *` (safe because of loopback-only binding; to be confirmed with the Eagle plugin window).
 
 ## 5. Flows
 
-### A. Indexing (built)
+### A. Indexing (built, as one script)
 
 ```mermaid
 sequenceDiagram
-  participant User
   participant Eagle
   participant Watcher
-  participant Index
-  participant Gemini
-  participant DB as embeddings.db
-  User->>Eagle: add images
+  participant Indexer
+  participant Library
+  participant Embedder
+  participant Store
   Eagle->>Watcher: new item folder appears
   Watcher->>Watcher: wait for metadata, tag + rename (existing)
-  Watcher->>Index: run index
-  Index->>Eagle: item list (id, name, size, width, height)
-  Index->>DB: which ids/signatures are already stored?
-  loop each new or changed image, batches of 16
-    Index->>Eagle: thumbnail path
-    Index->>Gemini: image (max 1024 px JPEG)
-    Gemini-->>Index: 1536 numbers
-    Index->>DB: store id, name, signature, vector
+  Watcher->>Indexer: sync()
+  Indexer->>Library: images()
+  Indexer->>Store: known()
+  loop new or changed images, 16 per batch
+    Indexer->>Library: thumbnail(id)
+    Indexer->>Embedder: image(bytes)
+    Indexer->>Store: put(rows)
   end
-  Index->>DB: drop ids that no longer exist, refresh names
+  Indexer->>Store: drop(removed ids), rename(changed names)
 ```
 
-### B. Search by words (built as CLI, planned via serve)
+### B. Search by words
 
-1. You type a sentence.
-2. The tool prefixes it (`task: search result | query: ...`) and sends it to Gemini.
-3. It compares the returned fingerprint to all stored fingerprints (one matrix multiply).
-4. It returns the top K: name, score, item id, `eagle://item/<id>`.
+`Searcher.text(q, k)`: embed `q` with the query prefix, one matrix–vector product against all stored
+vectors, return the top `k` as `Hit(id, name, score)`. Callers render `eagle://item/<id>` themselves.
 
-### C. More like this (built as CLI)
+### C. More like this
 
-Same as B, but the query fingerprint is the stored one of the chosen image. No Gemini call.
+`Searcher.similar(ref, k)`: use the stored vector of the chosen image as the query. No Gemini call.
 
 ### D. Search from the Eagle plugin (planned)
 
-1. You type in the plugin window.
-2. Plugin sends `GET /search?q=...` to `serve`.
-3. `serve` runs flow B and returns `[{id, score}]`.
-4. Plugin fetches the items from Eagle (`eagle.item.getByIds`) and shows their thumbnails.
-5. You click one: `eagle.item.select([id])` selects it in Eagle.
+Plugin sends `GET /search?q=...` to `serve` -> gets `[{id, score}]` -> `eagle.item.getByIds(ids)` ->
+shows each item's `thumbnailURL` -> click calls `eagle.item.select([id])`.
+(Eagle's plugin API has no "item added" event, so the watcher stays; the plugin is a search UI only.)
 
 ## 6. Inputs and outputs
 
-| Component | Input | Output |
+| Caller | Input | Output |
 |---|---|---|
-| `index` | Eagle item list and thumbnails; `GEMINI_API_KEY` | rows in `embeddings.db`; progress lines |
-| `search "text" -k N` | a sentence, N | N lines: score, name, `eagle://item/<id>` |
-| `like <id or name> -k N` | an item id or part of its name | N similar items |
-| `stats` | none | db path, size, vector count, model and dimension |
-| `serve` (planned) | HTTP `GET /search?q=&k=`, `GET /like?id=&k=`, `GET /health` | JSON as above; `/health` returns model, dimension, vector count |
-| Plugin (planned) | typed text, clicks | thumbnail grid; the selected item in Eagle |
+| CLI `index` | none (reads Eagle and the key) | progress lines; rows in `embeddings.db` |
+| CLI `search "text" -k N` | a sentence, N | N lines: score, name, `eagle://item/<id>` |
+| CLI `like <id or name part> -k N` | an item | N similar items |
+| CLI `stats` | none | db path, size, vector count, model, dimension |
+| Eagle / Flow Launcher plugin, agent | text or an item id, via section 4 | `[{id, name, score}]`; the UI shows thumbnails |
 
 ## 7. Data
 
@@ -146,31 +178,46 @@ Same as B, but the query fingerprint is the stored one of the chosen image. No G
 | `ext` | file extension |
 | `sig` | `size:widthxheight`; decides whether the image changed |
 | `model`, `dim` | `gemini-embedding-2`, 1536; a different model or dimension means re-embed |
-| `v` | 1536 float32 values, length-normalised (6144 bytes) |
+| `v` | 1536 float32 values, unit length (6144 bytes) |
 
 ## 8. Decisions
 
 - Exact search, no vector index library: a few thousand vectors compare in milliseconds.
 - One model per database. Switching models means rebuilding it.
 - Image identity is size and dimensions, not Eagle's modification time (tag and rename edits bump that).
-- Thumbnails, not originals, are sent to Google; the longest side is capped at 1024 px.
+- Thumbnails, not originals, go to Google; the longest side is capped at 1024 px.
 - Paid-tier Gemini key only: the free tier lets Google use submitted data to improve its products.
 - The database is derived data: losing it costs a rebuild, not information.
+- UIs are callers of one interface; none of them contains search logic.
 - `serve` binds to loopback only.
 
 ## 9. Failure behaviour
 
 | Situation | Result |
 |---|---|
-| Eagle closed | `index` cannot run (it needs Eagle's item list and thumbnails) and the plugin is unavailable (it lives inside Eagle). `search` and `like` still work, because they read only `embeddings.db` (plus Gemini for the query text), but `eagle://` links will not open anything |
+| Eagle closed | `sync` cannot run (needs Eagle's item list and thumbnails) and the Eagle plugin is unavailable. `text` and `similar` still work from `embeddings.db` (plus Gemini for query text), but `eagle://` links open nothing |
 | Missing or placeholder key | exits with a message naming `~/.config/mise/secrets.env` |
-| Gemini 429 or 5xx | retries with backoff up to 6 times, then exits; already stored vectors are kept (commit per batch) |
-| An image cannot be read | skipped with a warning; the rest continue |
-| Non-ASCII file names | Eagle's thumbnail API returns them percent-encoded; decoded before reading (fixed) |
+| Gemini 429 or 5xx | Embedder retries with backoff up to 6 times, then raises `EmbedderError`; vectors already stored are kept (commit per batch) |
+| An image cannot be read | skipped, counted in `Report.failed`; the rest continue |
+| Non-ASCII file names | Eagle returns thumbnail paths percent-encoded; Library decodes them (fixed) |
+| Two `sync` runs at once (watcher plus manual) | planned: a lock so one writer runs at a time; the second exits quietly |
 
-## 10. Open questions
+## 10. Delivery plan
 
-- Port number and how `serve` autostarts (logon scheduled task, like the existing watcher).
-- Does the plugin window need CORS headers on `serve`? To be tested; the plan is to send them.
+Each slice depends only on the interface of the one before it, and can ship alone.
+
+| # | Slice | Done when |
+|---|---|---|
+| 0 | Split the script into the modules of section 3, no behaviour change | `index` reports 0 to embed; `stats` shows 912 vectors; the same query returns the same ranking as before |
+| 1 | Tests through the interfaces using `FakeLibrary`, `FakeEmbedder`, `MemoryStore` | skip-unchanged, rename-without-re-embed, remove-deleted, ranking order, `IndexEmpty`, `Ambiguous` |
+| 2 | `serve` per section 4 | `curl` returns documented JSON for each row; a search after `sync` sees new vectors |
+| 3 | Flow Launcher plugin (Python, calls `serve`) | `es <text>` lists results; Enter opens `eagle://item/<id>` |
+| 4 | Eagle window plugin | search box and thumbnails in Eagle; click selects the item |
+| 5 | Agent access (MCP) | an agent can call search and similar |
+
+## 11. Open questions
+
+- Autostart of `serve`: logon scheduled task, like the existing watcher.
+- CORS for the Eagle plugin window: to be tested on a real plugin.
 - The watcher hook has not yet run on a real newly added image.
 - Non-image items (fonts, asset packs) are not indexed; the library has 1394 items, 912 of them images.
