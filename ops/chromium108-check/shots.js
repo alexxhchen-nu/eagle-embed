@@ -29,7 +29,7 @@ async function shoot(theme, locale, step, file) {
   win.show(); win.focus();
   await sleep(700);
   const shot = await Promise.race([dbg.sendCommand("Page.captureScreenshot", { format: "png" }), new Promise((_, rej) => setTimeout(() => rej(new Error("capture timeout")), 8000))]);
-  fs.mkdirSync(OUT, { recursive: true });
+  fs.mkdirSync(path.dirname(path.join(OUT, file)), { recursive: true });
   fs.writeFileSync(path.join(OUT, file), Buffer.from(shot.data, "base64"));
   console.log("wrote", file);
   win.destroy();
@@ -47,7 +47,24 @@ const settings = async (win, ev) => {
   await sleep(2200);
 };
 
+// Store covers: the real search window in each locale Eagle's Plugin Center asks for, with a query written in that language.
+const COVER_QUERY = { en: "soft pastel gradient poster", zh_CN: "柔和的粉彩渐变海报", zh_TW: "柔和的粉彩漸層海報", ja_JP: "やわらかいパステルのグラデーションポスター" };
+
 app.whenReady().then(async () => {
+  if (process.env.SHOT_SET === "covers") {
+    for (const [locale, text] of Object.entries(COVER_QUERY)) {
+      const typeQuery = async (win, ev) => {
+        await ev(`document.querySelector("input").focus()`);
+        win.webContents.insertText(text);
+        await sleep(200);
+        for (const type of ["keyDown", "keyUp"]) win.webContents.sendInputEvent({ type, keyCode: "Enter" });
+        await sleep(3200);
+      };
+      await shoot("LIGHT", locale, typeQuery, `store/cover-${locale}.png`);
+    }
+    app.exit(0);
+    return;
+  }
   await shoot("DARK", "en", search, "screenshot-search-dark.png");
   await shoot("LIGHT", "en", search, "screenshot-search-light.png");
   await shoot("DARK", "en", settings, "screenshot-settings.png");
