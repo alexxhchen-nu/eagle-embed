@@ -28,7 +28,7 @@ and lists the images whose fingerprints are closest.
 | **Indexer** | The clerk. Finds images without a fingerprint, gets one from Gemini, writes it in the notebook. Skips everything already done | **built** |
 | **Searcher** | The matcher. Compares your question's fingerprint with every image's and returns the closest | **built** |
 | **Watcher** (`eagle-organize-watch`) | The doorbell. A new image in Eagle gets tagged and renamed, then the indexer is told | **built** (hook added; not yet exercised by a real new image) |
-| **`serve`** | A small always-on receptionist: other programs send it a web request and get search results back. Listens on your PC only | **planned** |
+| **`serve`** | A small always-on receptionist: other programs send it a web request and get search results back. Listens on your PC only | **built** (run with `eagle_embed.py serve`; not yet started automatically at logon) |
 | **Eagle plugin** | A search window inside Eagle: search box, thumbnails, click to jump to the image | **planned** |
 | **Flow Launcher plugin** | Type `es retro poster` in Flow Launcher and get the results | **planned** |
 | **Agent access (MCP)** | Lets an AI agent search your library | later |
@@ -43,7 +43,7 @@ launcher, so the watcher hook and the README commands are unchanged. Interfaces 
 | Module | Interface (what a caller must know) | Hidden behind it | Adapters at its seam |
 |---|---|---|---|
 | **Library** | `images() -> [ImageRef(id, name, ext, sig)]`; `thumbnail(id) -> JPEG bytes, longest side ≤ 1024`. Raises `LibraryUnavailable` when the source cannot be read. Deleted and non-image items are never returned | Eagle HTTP calls, percent-encoded paths, resizing, RGBA flattening | `EagleApi` (now); `FakeLibrary` (tests); a plain folder of images (possible later) |
-| **Embedder** | `name`, `dim`; `images(blobs: [bytes]) -> [vector]` (one per JPEG, same order); `query(text) -> vector`. Vectors are unit length. Raises `EmbedderError` after its own retries, or when no key is configured (checked on first use, so `like` and `stats` work without a key) | Gemini REST shape, batching, backoff, the `task: search result \| query:` prefix, renormalising | `GeminiEmbedder` (now); `FakeEmbedder` (tests); Jina or a local model (possible later) |
+| **Embedder** | `name`, `dim`; `images(blobs: [bytes]) -> [vector]` (one per JPEG, same order); `query(text) -> vector`. Vectors are unit length. Raises `EmbedderError` after its own retries, or when no key is configured (checked on first use, so `like` and `stats` work without a key) | REST shapes, batching, backoff, the query prefix or task field, renormalising, key lookup | `GeminiEmbedder` (built, run live); `JinaEmbedder` (built from Jina's published request schema, tested against a stub only, **not run live**); `FakeEmbedder` (tests). Chosen by `provider` in the settings below |
 | **Store** | `known() -> {id: (sig, model, dim)}`; `put(rows)`; `drop(ids)`; `rename([(id, name)])`; `vectors(model, dim) -> (ids, names, matrix)`; `summary() -> [(model, dim, count)]`; `version()` changes whenever contents change, including from another process | SQLite, WAL, BLOB packing, transactions | `SqliteStore` and `MemoryStore` (both built) |
 | **Indexer** (deep) | `sync(limit=None) -> Report(embedded, skipped, removed, failed)`. Idempotent. One writer at a time | Diffing by signature, batching 16 at a time, per-batch commit, skipping unreadable images | none: it is a caller of the three modules above |
 | **Searcher** (deep) | `text(q, k) -> [Hit(id, name, score)]`; `resolve(ref) -> (id, name)` where `ref` is an id or a fragment of exactly one name; `similar(id, k) -> [Hit]`. Sorted by score, best first, exactly `k` hits (the item itself excluded). Raises `IndexEmpty`, `UnknownItem`, `Ambiguous(names)` | One matrix–vector product, caching the matrix until `Store.version()` changes | none |
@@ -128,10 +128,32 @@ They stay in one repository so the contract and the core change together. If the
 submitted to Flow's Plugin Store, extract `adapters/flow-launcher/` into its own repository then
 (the store expects a plugin repository with a GitHub release zip).
 
-## 4. The service interface (`serve`, planned)
+### Settings: your own base URL, API key and model
+
+The embedding model is configuration, not code. Precedence for every value: **environment variable > config file > provider default**.
+Config file: `~/.config/eagle-embed/config.toml` (see `config.example.toml`); show the effective values with `eagle_embed.py config`.
+
+| Setting | Env variable | Meaning | Default (gemini / jina) |
+|---|---|---|---|
+| `[embed] provider` | `EAGLE_EMBED_PROVIDER` | which adapter to use | `gemini` |
+| `[embed] model` | `EAGLE_EMBED_MODEL` | the model; only models that embed images and text are accepted | `gemini-embedding-2` / `jina-embeddings-v4` |
+| `[embed] dim` | `EAGLE_EMBED_DIM` | vector size, checked against the model's range | `1536` / `1024` |
+| `[embed] base_url` | `EAGLE_EMBED_BASE_URL` | where the API lives: the vendor, or your own proxy or gateway | vendor endpoint |
+| `[embed] api_key_env` | `EAGLE_EMBED_API_KEY_ENV` | the **name** of the variable that holds the key | `GEMINI_API_KEY` / `JINA_API_KEY` |
+| `[store] path` | `EAGLE_EMBED_DB` | the vector database file | `D:\Eagle\embeddings.db` |
+| `[eagle] url` | `EAGLE_API` | Eagle's local API | `http://localhost:41595` |
+| `[serve] host`, `port` | `EAGLE_EMBED_HOST`, `EAGLE_EMBED_PORT` | loopback only; any other host is rejected | `127.0.0.1`, `8737` |
+
+Rules:
+- **A key is never read from the config file** (a `api_key` entry is an error and is not echoed). The key comes from the variable that `api_key_env` names, or from a `NAME=value` line in `~/.config/mise/secrets.env`.
+- **One database holds one embedding space.** Changing provider, model or `dim` makes the index look empty (`IndexEmpty` says what the store does hold) until `index` re-embeds every image. Old vectors stay until then.
+- Only the core embeds. The Flow Launcher and Eagle plugins never see the embedding key or model; their only setting is the `serve` address.
+- `eagle_embed.py check` is a live self-test of the chosen provider (about three embeddings): it verifies dimension, unit length, and that "a solid red image" is closer to a red image than to a blue one.
+
+## 4. The service interface (`serve`, built)
 
 Read-only, JSON, bound to `127.0.0.1` only (not reachable from the network), no authentication
-because of that. Port is a proposal: `8737`, overridable with `EAGLE_EMBED_PORT`.
+because of that. Default port `8737` (`[serve] port` or `EAGLE_EMBED_PORT`); start it with `eagle_embed.py serve`.
 
 | Request | Success | Errors |
 |---|---|---|
@@ -259,15 +281,16 @@ Each slice depends only on the interface of the one before it, and can ship alon
 | # | Slice | Done when |
 |---|---|---|
 | 0 | Split the script into the modules of section 3, no behaviour change | **Done.** `index` reports 0 to embed; `stats` shows 912 vectors; the 3 search queries return identical output to before. One intended difference: `like` used to print k+1 hits (an off-by-one) and now prints exactly k |
-| 1 | Tests through the interfaces using `FakeLibrary`, `FakeEmbedder`, `MemoryStore` | skip-unchanged, rename-without-re-embed, remove-deleted, ranking order, `IndexEmpty`, `Ambiguous` |
-| 2 | `serve` per section 4 | `curl` returns documented JSON for each row; a search after `sync` sees new vectors |
+| 1 | Tests through the interfaces using `FakeLibrary`, `FakeEmbedder`, `MemoryStore` | **Done.** Skip-unchanged, rename-without-re-embed, remove-deleted, ranking order, `IndexEmpty`, `Ambiguous`, both stores against one contract, plus settings, the two embedding adapters (against a stub server), `check`, and `serve` (handler and real socket) |
+| 2 | `serve` per section 4 | **Done.** Every row of the table was exercised with `curl` against the live server and by tests; a search after another connection indexed sees the new vectors without a restart |
 | 3 | Flow Launcher plugin (Python, calls `serve`) | `es <text>` lists results; Enter opens `eagle://item/<id>` |
 | 4 | Eagle window plugin | search box and thumbnails in Eagle; click selects the item |
 | 5 | Agent access (MCP) | an agent can call search and similar |
 
 ## 11. Open questions
 
-- Autostart of `serve`: logon scheduled task, like the existing watcher.
-- CORS for the Eagle plugin window: to be tested on a real plugin.
+- Autostart of `serve`: a logon scheduled task like the existing watcher (not written yet).
+- CORS for the Eagle plugin window: the headers are sent and tested with plain HTTP clients; the plugin window itself is untested.
+- `JinaEmbedder` has never run against the real API (no Jina key on this machine): run `eagle_embed.py check` after adding `JINA_API_KEY`. Its image encoding (raw base64) and its response shape (`data[].embedding`) are inferred from Jina's schema.
 - The watcher hook has not yet run on a real newly added image.
 - Non-image items (fonts, asset packs) are not indexed; the library has 1394 items, 912 of them images.

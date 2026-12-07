@@ -26,6 +26,9 @@ uv run --script eagle_embed.py search "retro hand-drawn poster" -k 20   # words 
 uv run --script eagle_embed.py like <item id | name part> -k 20         # images similar to one image
 uv run --script eagle_embed.py index                                    # embed new or changed images only
 uv run --script eagle_embed.py stats                                    # db path, size, vector count
+uv run --script eagle_embed.py config                                   # effective settings; never prints keys
+uv run --script eagle_embed.py check                                    # live self-test of provider, model, key (~3 embeddings)
+uv run --script eagle_embed.py serve                                    # JSON over http://127.0.0.1:8737: /health /search?q=&k= /like?id=&k=
 ```
 
 Each result line is `score  name  eagle://item/<id>`. The link opens the item in Eagle. Scores are
@@ -37,7 +40,7 @@ cosine similarity; in this library the top hits sit around 0.6 for text queries 
 
 ## Requirements
 
-- `GEMINI_API_KEY` in the environment or in `~/.config/mise/secrets.env`. Use a **paid-tier** key: the free tier lets Google use submitted data to improve its products. Never print the key.
+- The embedding provider, model, dimension and API base URL are settings (`~/.config/eagle-embed/config.toml`, env variables override it; see `config.example.toml`). The key comes from the variable named by `api_key_env` (default `GEMINI_API_KEY`) in the environment or in `~/.config/mise/secrets.env`; it is never accepted in the config file. Use a **paid-tier** Gemini key: the free tier lets Google use submitted data to improve its products. Never print a key.
 - Eagle running on `localhost:41595` for `index`.
 - The database is `D:\Eagle\embeddings.db` (override with `EAGLE_EMBED_DB`). It is derived data: deleting it only costs a rebuild (about $0.1 for ~900 images).
 
@@ -48,6 +51,6 @@ The `eagle-organize` watcher runs `index` after it tags and renames a new image,
 
 ## Do not
 
-- Do not change the model or dimension without rebuilding: one database holds one model.
+- Do not change the provider, model or dimension without re-running `index`: one database holds one embedding space, and searches report an empty index until it is rebuilt.
 - Do not send originals anywhere; the tool sends thumbnails (longest side 1024 px) to Google.
 - Do not run two `index` commands at the same time against the same database.

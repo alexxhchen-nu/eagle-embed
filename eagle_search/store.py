@@ -36,7 +36,8 @@ class SqliteStore:
     def __init__(self, path: Path):
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._c = sqlite3.connect(path)
+        # serve calls the store from request threads, one at a time (it holds a lock around every call)
+        self._c = sqlite3.connect(path, check_same_thread=False)
         self._c.execute("PRAGMA journal_mode=WAL")
         self._c.execute(
             """CREATE TABLE IF NOT EXISTS vec(
@@ -60,8 +61,11 @@ class SqliteStore:
         self._commit()
 
     def rename(self, pairs: list[tuple[str, str]]) -> None:
-        self._c.executemany("UPDATE vec SET name=? WHERE id=? AND name<>?", [(n, i, n) for i, n in pairs])
-        self._commit()
+        changed = self._c.executemany("UPDATE vec SET name=? WHERE id=? AND name<>?", [(n, i, n) for i, n in pairs]).rowcount
+        if changed:  # an unchanged library must not look like a change to a long-running searcher
+            self._commit()
+        else:
+            self._c.rollback()
 
     def vectors(self, model: str, dim: int) -> tuple[list[str], list[str], NDArray[np.float32]]:
         rows = self._c.execute("SELECT id, name, v FROM vec WHERE model=? AND dim=?", (model, dim)).fetchall()

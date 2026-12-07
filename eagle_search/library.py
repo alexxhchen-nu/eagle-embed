@@ -3,6 +3,7 @@
 Interface
   images()          -> list[ImageRef]   non-deleted images only, any order
   thumbnail(id)     -> bytes            JPEG, longest side <= MAX_SIDE
+  available()       -> bool             can the source be reached right now (never raises)
 Errors: LibraryUnavailable when the source cannot be read.
 """
 from __future__ import annotations
@@ -24,6 +25,7 @@ MAX_SIDE = 1024
 class Library(Protocol):
     def images(self) -> list[ImageRef]: ...
     def thumbnail(self, id: str) -> bytes: ...
+    def available(self) -> bool: ...
 
 
 class EagleApi:
@@ -37,6 +39,13 @@ class EagleApi:
             return request_json(f"{self._base}{path}", retries=2)
         except HttpError as e:
             raise LibraryUnavailable(str(e)) from e
+
+    def available(self) -> bool:
+        try:
+            request_json(f"{self._base}/api/application/info", retries=1)
+            return True
+        except HttpError:
+            return False
 
     def images(self) -> list[ImageRef]:
         items = self._get("/api/item/list?limit=1000000")["data"]

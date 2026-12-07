@@ -1,0 +1,19 @@
+[project]
+name = "eagle-embed"
+version = "0.1.0"
+description = "Semantic search for an Eagle library."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pillow",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

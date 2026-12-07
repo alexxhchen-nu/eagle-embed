@@ -1,21 +1,18 @@
-"""Command-line adapter: wires the real adapters together and calls Indexer and Searcher."""
+"""Command-line adapter: reads the settings, wires the real adapters together, calls the modules."""
 from __future__ import annotations
 
 import argparse
-import os
 import sys
-from pathlib import Path
 
-from .embedder import GeminiEmbedder
+from .check import run_check
+from .config import CONFIG_PATH, ConfigError, Settings, load, read_secret
+from .embedder import make_embedder
 from .indexer import Indexer
 from .library import EagleApi
 from .searcher import Searcher
+from .serve import Service, make_server
 from .store import SqliteStore
 from .types import Ambiguous, EmbedderError, Hit, IndexEmpty, LibraryUnavailable, UnknownItem
-
-
-def _store() -> SqliteStore:
-    return SqliteStore(Path(os.environ.get("EAGLE_EMBED_DB", r"D:\Eagle\embeddings.db")))
 
 
 def _print(hits: list[Hit]) -> None:
@@ -23,21 +20,20 @@ def _print(hits: list[Hit]) -> None:
         print(f"{h.score:.3f}  {h.name}  eagle://item/{h.id}")
 
 
-def cmd_index(args: argparse.Namespace) -> None:
-    lib = EagleApi(os.environ.get("EAGLE_API", "http://localhost:41595"))
-    Indexer(lib, GeminiEmbedder(), _store()).sync(
+def cmd_index(args: argparse.Namespace, cfg: Settings) -> None:
+    Indexer(EagleApi(cfg.eagle_url), make_embedder(cfg.embed), SqliteStore(cfg.db_path)).sync(
         limit=args.limit,
         log=lambda s: print(s, flush=True),
         warn=lambda s: print(s, file=sys.stderr),
     )
 
 
-def cmd_search(args: argparse.Namespace) -> None:
-    _print(Searcher(GeminiEmbedder(), _store()).text(args.query, args.k))
+def cmd_search(args: argparse.Namespace, cfg: Settings) -> None:
+    _print(Searcher(make_embedder(cfg.embed), SqliteStore(cfg.db_path)).text(args.query, args.k))
 
 
-def cmd_like(args: argparse.Namespace) -> None:
-    s = Searcher(GeminiEmbedder(), _store())
+def cmd_like(args: argparse.Namespace, cfg: Settings) -> None:
+    s = Searcher(make_embedder(cfg.embed), SqliteStore(cfg.db_path))
     try:
         id_, name = s.resolve(args.ref)
     except Ambiguous as e:
@@ -46,10 +42,49 @@ def cmd_like(args: argparse.Namespace) -> None:
     _print(s.similar(id_, args.k))
 
 
-def cmd_stats(_args: argparse.Namespace) -> None:
-    st = _store()
+def cmd_stats(_args: argparse.Namespace, cfg: Settings) -> None:
+    st = SqliteStore(cfg.db_path)
     n = sum(c for _, _, c in st.summary())
     print(f"{st.path}  {st.path.stat().st_size / 1e6:.1f} MB  {n} vectors  {st.summary()}")
+
+
+def cmd_config(_args: argparse.Namespace, cfg: Settings) -> None:
+    e = cfg.embed
+    key = "set" if read_secret(e.api_key_env) else "MISSING"
+    print(f"config file : {CONFIG_PATH}  ({'found' if CONFIG_PATH.exists() else 'not present, using defaults'})")
+    print(f"provider    : {e.provider}")
+    print(f"model       : {e.model}")
+    print(f"dim         : {e.dim}")
+    print(f"base url    : {e.base_url}")
+    print(f"api key     : {e.api_key_env} is {key}")
+    print(f"store       : {cfg.db_path}")
+    print(f"eagle api   : {cfg.eagle_url}")
+    print(f"serve       : http://{cfg.host}:{cfg.port}")
+
+
+def cmd_check(_args: argparse.Namespace, cfg: Settings) -> None:
+    result = run_check(make_embedder(cfg.embed))
+    print("\n".join(result.lines))
+    if not result.ok:
+        sys.exit("check failed")
+
+
+def cmd_serve(args: argparse.Namespace, cfg: Settings) -> None:
+    emb = make_embedder(cfg.embed)
+    store = SqliteStore(cfg.db_path)
+    service = Service(Searcher(emb, store), emb, store, EagleApi(cfg.eagle_url))
+    port = args.port or cfg.port
+    try:
+        server = make_server(service, cfg.host, port)
+    except OSError as e:
+        sys.exit(f"cannot listen on {cfg.host}:{port}: {e}. Is serve already running?")
+    print(f"serving {emb.name} @ {emb.dim} on http://{cfg.host}:{port}  (Ctrl+C to stop)", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
 
 
 def main() -> None:
@@ -68,8 +103,15 @@ def main() -> None:
     a.set_defaults(f=cmd_like)
     a = sub.add_parser("stats", help="show the vector store")
     a.set_defaults(f=cmd_stats)
+    a = sub.add_parser("config", help="show the effective settings (never prints keys)")
+    a.set_defaults(f=cmd_config)
+    a = sub.add_parser("check", help="live self-test of the embedding provider, model and key")
+    a.set_defaults(f=cmd_check)
+    a = sub.add_parser("serve", help="run the local HTTP interface for plugins and agents")
+    a.add_argument("--port", type=int, default=0)
+    a.set_defaults(f=cmd_serve)
     args = p.parse_args()
     try:
-        args.f(args)
-    except (EmbedderError, LibraryUnavailable, IndexEmpty, UnknownItem) as e:
+        args.f(args, load())
+    except (ConfigError, EmbedderError, LibraryUnavailable, IndexEmpty, UnknownItem) as e:
         sys.exit(str(e) or type(e).__name__)

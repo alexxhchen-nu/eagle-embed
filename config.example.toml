@@ -1,0 +1,34 @@
+# Copy to ~/.config/eagle-embed/config.toml. Every entry is optional; the values below are the defaults.
+# Environment variables (EAGLE_EMBED_PROVIDER, _MODEL, _DIM, _BASE_URL, _API_KEY_ENV, _DB, _HOST, _PORT, EAGLE_API)
+# override this file. Show what is in effect with:  uv run --script eagle_embed.py config
+#
+# API keys never go in this file. `api_key_env` names the variable that holds the key; the key itself
+# comes from that environment variable or from a NAME=value line in ~/.config/mise/secrets.env.
+#
+# One database holds ONE embedding space. After changing provider, model or dim, run `index` again
+# (it embeds every image once more); until then searches report that nothing is indexed for the new space.
+
+[embed]
+provider    = "gemini"                                            # "gemini" or "jina"
+model       = "gemini-embedding-2"                                # jina: jina-embeddings-v4, jina-clip-v2,
+                                                                  #       jina-embeddings-v5-omni-small, jina-embeddings-v5-omni-nano
+dim         = 1536                                                # gemini 128-3072; jina v4 1-2048; clip-v2 and v5 1-1024
+base_url    = "https://generativelanguage.googleapis.com/v1beta"  # jina: https://api.jina.ai/v1 ; or your own gateway
+api_key_env = "GEMINI_API_KEY"                                    # jina: JINA_API_KEY
+
+# Example: Jina instead (the Jina adapter has not run against the live API yet; run `check` first)
+# [embed]
+# provider    = "jina"
+# model       = "jina-embeddings-v4"
+# dim         = 1024
+# api_key_env = "JINA_API_KEY"
+
+[store]
+path = 'D:\Eagle\embeddings.db'
+
+[eagle]
+url = "http://localhost:41595"
+
+[serve]
+host = "127.0.0.1"   # loopback only; anything else is rejected
+port = 8737

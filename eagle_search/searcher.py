@@ -32,7 +32,11 @@ class Searcher:
             self._ids, self._names, self._m = self._store.vectors(self._emb.name, self._emb.dim)
             self._version = v
         if not self._ids:
-            raise IndexEmpty("index is empty: run `index` first")
+            held = ", ".join(f"{m} @ {d} ({n})" for m, d, n in self._store.summary()) or "nothing"
+            raise IndexEmpty(
+                f"no vectors for {self._emb.name} @ {self._emb.dim}; the store holds {held}. "
+                "Run `index` to build this space (it embeds every image again)"
+            )
 
     def _top(self, scores: NDArray[np.float32], k: int, skip: int | None = None) -> list[Hit]:
         out: list[Hit] = []

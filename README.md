@@ -1,6 +1,6 @@
 # eagle-embed
 
-Semantic search for an [Eagle](https://eagle.cool) library using Gemini Embedding 2.
+Semantic search for an [Eagle](https://eagle.cool) library using an embedding model you choose (Gemini Embedding 2 by default; Jina is built but not yet run live).
 Search by text (any language) or by example image; results open in Eagle via `eagle://item/<id>`.
 
 ## Use
@@ -10,12 +10,15 @@ uv run --script eagle_embed.py index                    # embed new/changed imag
 uv run --script eagle_embed.py search "retro hand-drawn poster" -k 20
 uv run --script eagle_embed.py like <item id | name part> -k 20
 uv run --script eagle_embed.py stats
+uv run --script eagle_embed.py config                   # show the effective settings (never prints keys)
+uv run --script eagle_embed.py check                    # live self-test of the provider, model and key (~3 embeddings)
+uv run --script eagle_embed.py serve                    # local HTTP interface on 127.0.0.1:8737 for plugins and agents
 ```
 
 ## How it works
 
 - Reads items and thumbnails from Eagle's local API (`http://localhost:41595`); Eagle must be running.
-- Each image (longest side 1024 px, JPEG) goes to `gemini-embedding-2` at 1536 dimensions.
+- Each image (longest side 1024 px, JPEG) goes to the configured embedding model (default `gemini-embedding-2`, 1536 dimensions).
 - Vectors are stored L2-normalised as float32 BLOBs in one SQLite file
   (`D:\Eagle\embeddings.db`, override with `EAGLE_EMBED_DB`).
 - Search is an exact dot product over all vectors; no ANN index needed at this scale.
@@ -24,8 +27,15 @@ uv run --script eagle_embed.py stats
 
 ## Setup
 
-`GEMINI_API_KEY` is read from the environment or from `~/.config/mise/secrets.env`.
-Never commit keys or the `.db` file.
+Settings: `~/.config/eagle-embed/config.toml`, see `config.example.toml`. You can set the provider, model, dimension,
+API base URL and the name of the variable that holds the key; environment variables override the file. The key itself is
+read from that environment variable or from `~/.config/mise/secrets.env` (default `GEMINI_API_KEY`) and is never accepted in
+the config file. Never commit keys or the `.db` file. One database holds one embedding space: after changing the model or
+dimension, run `index` again.
+
+Tests: `uv run pytest -q` (no network, no Eagle).
+
+`serve` endpoints: `GET /health`, `GET /search?q=&k=`, `GET /like?id=&k=` (JSON, read-only, loopback only; see `docs/DESIGN.md` section 4).
 
 ## Automatic indexing
 
