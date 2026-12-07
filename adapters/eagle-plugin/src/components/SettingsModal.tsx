@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button, Input, Modal, Switch } from "glisse";
+import { Button, Input, Modal } from "glisse";
+import { OutlineSwitch } from "@/components/OutlineSwitch";
 import { RefreshButton } from "@/components/motion/refresh-button";
 import { ModelSettings } from "@/components/ModelSettings";
 import { applyGlassBend, loadGlassBend } from "@/lib/host";
@@ -61,7 +62,7 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
                         </div>
                         <div className="flex items-center gap-2">
                             <span className="switch-state" data-on={bend || undefined}>{t(bend ? "settings.on" : "settings.off")}</span>
-                            <Switch
+                            <OutlineSwitch
                                 aria-label={t("settings.glassTitle")}
                                 checked={bend}
                                 onCheckedChange={(v) => { setBend(v); applyGlassBend(v); }}

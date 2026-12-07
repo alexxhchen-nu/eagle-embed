@@ -35,7 +35,6 @@ export function ModelSettings({ open, base, onChanged }: Props) {
                     items={modes}
                     value={s.mode}
                     onValueChange={(v) => s.setMode(v as Mode)}
-                    style={{ width: 210 }}
                 />
             </div>
 

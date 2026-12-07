@@ -60,8 +60,7 @@ body {
         var(--background);
 }
 
-.search-form .lg-input { max-width: none; width: 100%; --lg-rim-shine: 0; box-shadow: 0 0 0 1.5px var(--ink-35) !important; }
-.search-form .lg-input:focus-within { box-shadow: 0 0 0 2px var(--accent-ring) !important; }
+.search-form .lg-input { max-width: none; width: 100%; }
 .field-clear { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted-foreground); cursor: pointer; }
 .field-clear:hover { color: var(--foreground); }
 .field-clear svg { width: 14px; height: 14px; }
@@ -98,7 +97,6 @@ button, input, dialog { font-family: inherit; }
 .card:not([data-selected]):hover { border-color: var(--accent-line); }
 
 /* Settings: the switch says on or off in colour and in words. */
-dialog.lg-modal { --lg-on: var(--accent-ring); --lg-off: var(--ink-35); }
 .switch-state { min-width: 2.2em; text-align: right; font-size: 12px; color: var(--muted-foreground); }
 .switch-state[data-on] { color: var(--accent-ring); }
 dialog.lg-modal .setting-hint { color: var(--ink-70); }
@@ -114,20 +112,11 @@ dialog.lg-modal .setting-hint { color: var(--ink-70); }
 @media (min-width: 900px) { .result-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
 /* Settings switch, drawn like the Check button but with a clear 2px accent border (a real border, so nothing paints over it). */
-dialog.lg-modal .lg-switch { border: 2px solid var(--accent-ring); box-sizing: border-box; border-radius: 999px; }
-dialog.lg-modal .lg-switch-bed, dialog.lg-modal .lg-switch-track { display: none; }
-dialog.lg-modal .lg-switch-fill { inset: 0; background: var(--accent-soft) !important; border-radius: 999px; }
-dialog.lg-modal .lg-switch-thumb { box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-dialog.lg-modal .lg-thumb-face { background: transparent !important; border: 2px solid var(--accent-ring); box-sizing: border-box; border-radius: 999px; }
-dialog.lg-modal .lg-switch[aria-checked="true"] .lg-thumb-face { background: var(--accent-ring) !important; }
 .check-btn { color: var(--accent-ring) !important; border: 2px solid var(--accent-ring) !important; background: var(--accent-soft) !important; }
 .check-btn:hover { background: var(--accent-soft-hover) !important; }
 :root:not(.dark) .check-btn { color: #1d4ed8 !important; }
 
 /* Clearer outlines on the rest of the surfaces. */
-dialog.lg-modal .lg-modal-card { box-shadow: 0 0 0 1.5px var(--ink-35), 0 24px 60px rgba(0, 0, 0, 0.35) !important; }
-dialog.lg-modal .lg-input { box-shadow: 0 0 0 1.5px var(--ink-35) !important; }
-dialog.lg-modal .lg-input:focus-within { box-shadow: 0 0 0 2px var(--accent-ring) !important; }
 .card:not([data-selected]) { border-color: var(--ink-35); border-width: 1.5px; }
 .card[data-selected] { border-width: 2.5px; }
 
@@ -154,8 +143,6 @@ dialog.lg-modal .model-msg[data-bad] { color: var(--danger); }
 .model-lines { margin: 0; font: 12px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Pressing a Glisse switch lifts and stretches its knob past the track (a line across the pill). Keep it inside, and turn the stretch off. */
-dialog.lg-modal { --lg-press-stretch: none; }
-dialog.lg-modal .lg-switch { overflow: hidden; }
 
 /* The modal body's scrollbar follows the theme too (it was the white system one). */
 dialog.lg-modal .lg-modal-scroll::-webkit-scrollbar, dialog.lg-modal .lg-scroll-view::-webkit-scrollbar { width: 10px; }
@@ -184,5 +171,16 @@ dialog.lg-modal .lg-modal-scroll::-webkit-scrollbar-button { display: none; }
 .switch-state, .model-grid, .selected-count { font-variant-numeric: tabular-nums; }
 
 /* Modal title bar: opaque with a divider, so scrolled content never shows through the title. */
-dialog.lg-modal .lg-modal-bar { background: var(--bar-solid) !important; border-bottom: 1px solid var(--ink-15); border-radius: 16px 16px 0 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-dialog.lg-modal .lg-modal-bar::before, dialog.lg-modal .lg-modal-bar::after { display: none; }
+
+/* Glisse is used as documented: its glass (background, border, shadow, blur) is never overridden. Only layout, and --lg-* properties. */
+:root { --lg-fill: var(--accent-ring); }
+
+/* Clearer outline for fields and the modal card, drawn with outline so the glass material underneath is untouched. */
+dialog.lg-modal .lg-input, dialog.lg-modal .lg-modal-card { outline: 1.5px solid var(--ink-35); outline-offset: -1px; }
+
+/* The settings switch: our own button, drawn like the Check button. */
+.outline-switch { position: relative; flex: none; width: 52px; height: 28px; padding: 0; border: 2px solid var(--accent-ring); border-radius: 999px; background: transparent; cursor: pointer; transition: background-color 150ms ease-out; }
+.outline-switch[aria-checked="true"] { background: var(--accent-soft-hover); }
+.outline-switch-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border: 2px solid var(--accent-ring); box-sizing: border-box; border-radius: 50%; background: transparent; transition: transform 150ms ease-out, background-color 150ms ease-out; }
+.outline-switch[aria-checked="true"] .outline-switch-knob { transform: translateX(24px); background: var(--accent-ring); }
+.outline-switch:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }

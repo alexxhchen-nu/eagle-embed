@@ -16,8 +16,10 @@ export function useCalmGlassWhileScrolling(root: RefObject<HTMLElement | null>):
         const html = document.documentElement;
         let timer: ReturnType<typeof setTimeout> | undefined;
         let calm = false;
-        const onScroll = () => {
+        const onScroll = (e: Event) => {
             if (!loadGlassBend()) return;
+            // Only the results list. Scrolling inside the settings dialog must not toggle the refraction under it (that made the dialog flicker).
+            if ((e.target as Element | null)?.closest?.("dialog") || document.querySelector("dialog[open]")) return;
             if (!calm) {
                 calm = true;
                 html.dataset.glisseRefraction = "off";
