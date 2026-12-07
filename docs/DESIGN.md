@@ -29,7 +29,7 @@ and lists the images whose fingerprints are closest.
 | **Searcher** | The matcher. Compares your question's fingerprint with every image's and returns the closest | **built** |
 | **Watcher** (`eagle-organize-watch`) | The doorbell. A new image in Eagle gets tagged and renamed, then the indexer is told | **built** (hook added; not yet exercised by a real new image) |
 | **`serve`** | A small always-on receptionist: other programs send it a web request and get search results back. Listens on your PC only | **built** (run with `eagle_embed.py serve`; not yet started automatically at logon) |
-| **Eagle plugin** | A search window inside Eagle: search box, thumbnails, click to jump to the image | **built**; search, thumbnails and dark theme confirmed in a real window; click-to-select and "Similar" not yet confirmed (see slice 4) |
+| **Eagle plugin** | A search window inside Eagle: search box, thumbnails, click to jump to the image | **built and working** in a real window (search, thumbnails, dark theme, click-to-select); a few buttons not yet exercised (see slice 4) |
 | **Flow Launcher plugin** | Type `es retro poster` in Flow Launcher and get the results | **planned** |
 | **Agent access (MCP)** | Lets an AI agent search your library | later |
 
@@ -284,7 +284,7 @@ Each slice depends only on the interface of the one before it, and can ship alon
 | 1 | Tests through the interfaces using `FakeLibrary`, `FakeEmbedder`, `MemoryStore` | **Done.** Skip-unchanged, rename-without-re-embed, remove-deleted, ranking order, `IndexEmpty`, `Ambiguous`, both stores against one contract, plus settings, the two embedding adapters (against a stub server), `check`, and `serve` (handler and real socket) |
 | 2 | `serve` per section 4 | **Done.** Every row of the table was exercised with `curl` against the live server and by tests; a search after another connection indexed sees the new vectors without a restart |
 | 3 | Flow Launcher plugin (Python, calls `serve`) | `es <text>` lists results; Enter opens `eagle://item/<id>` |
-| 4 | Eagle window plugin | **Built, mostly verified.** Verified by the user's screenshot of the real window: opens, health dot green, the query 复古手绘海报 returns cards with thumbnails and "63% similar" etc., dark theme applied, and the request from the plugin window to `serve` works (so CORS is fine). Also 13 Node tests of its logic. **Not yet confirmed:** click on a card selects the item in Eagle; the "Similar" button; "Select all in Eagle"; "Back"; the red-dot messages when `serve` is stopped. Done when a click selects the item in Eagle |
+| 4 | Eagle window plugin | **Done.** Verified from the user's screenshots of the real window: opens, health dot green, the query 复古手绘海报 returns cards with thumbnails and "63% similar" etc., dark theme applied, requests from the plugin window to `serve` work (CORS fine), and **clicking a card selects that item in Eagle** (the clicked card is highlighted and Eagle's detail panel shows the same item, 飞跃蓝天的攀岩女孩 波尔图摇滚赛事海报). The hover "Similar" button is visible. Also 13 Node tests of its logic. **Not yet exercised:** pressing "Similar", "Select all in Eagle", "Back", and the red-dot messages when `serve` is stopped |
 | 5 | Agent access (MCP) | an agent can call search and similar |
 
 ## 11. Open questions
