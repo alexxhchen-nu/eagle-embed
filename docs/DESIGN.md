@@ -117,6 +117,23 @@ Invariants a caller may rely on:
 - Errors are JSON `{"error": "<message>"}` with the status above.
 - Browser callers need CORS headers; `serve` sends `Access-Control-Allow-Origin: *` (safe because of loopback-only binding; to be confirmed with the Eagle plugin window).
 
+### Caller constraints: Flow Launcher plugin (from Flow's docs, read 2026-12-07)
+
+Source: `develop-python-plugins.md`, `plugin.json.md`, `json-rpc.md`, `AllowedLanguage.md` in Flow-Launcher/docs.
+
+| Rule from Flow | What it means here |
+|---|---|
+| `plugin.json` is required, with `ID` (32-char UUID), `ActionKeyword`, `Name`, `Description`, `Author`, `Version`, `Language`, `Website`, `IcoPath`, `ExecuteFileName` | One manifest per plugin; `ActionKeyword` is `es` |
+| A Python plugin subclasses `FlowLauncher` from the `flowlauncher` module and implements `query(self, query)` returning a list of result dicts (`Title`, `SubTitle`, `IcoPath`, `ContextData`, `JsonRPCAction`, `Score`) | The plugin holds no search logic: `query` calls `serve` and maps `Hit` to a result dict |
+| `JsonRPCAction` names a method that **must be a method of the plugin class**, with its parameters | `open_item(id)` opens `eagle://item/<id>`; `context_menu(data)` can offer "copy name" later |
+| Flow's embedded Python is isolated and does not put the script folder on `sys.path`; the documented fix is a `sys.path` block at the top of `main.py` | The plugin copies that block verbatim |
+| Dependencies must be bundled in a `lib/` folder (Flow aims for no manual `pip install`); compiled libraries risk version mismatch | The plugin uses only the standard library (`urllib`) plus `flowlauncher`; it must not import numpy, Pillow or `eagle_search` |
+| `Score` 0-100 orders results; with an action keyword it may stay 0. Flow boosts results the user picked before, matched by `Title` and `SubTitle` | Keep `Title` (item name) and `SubTitle` stable between queries |
+| `IcoPath` is a path relative to the plugin folder (docs example) | Result thumbnails need a local image path; `serve` would have to return one. Open question |
+| Publishing to Flow's store needs a GitHub release zip built by a workflow | Not needed for personal use: the plugin folder is installed locally |
+
+Not yet verified, to check before slice 3: whether Flow starts a fresh Python process per query (which makes the thin-client rule mandatory), what `PythonV2` changes, how Flow debounces keystrokes, and where a locally built plugin folder must be placed.
+
 ## 5. Flows
 
 ### A. Indexing (built, as one script)
