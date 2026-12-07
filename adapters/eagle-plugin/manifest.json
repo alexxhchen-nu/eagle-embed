@@ -1,0 +1,22 @@
+{
+    "id": "eagle-embed-search",
+    "version": "0.1.0",
+    "platform": "all",
+    "arch": "all",
+    "name": "Semantic Search",
+    "logo": "/logo.png",
+    "keywords": ["search", "semantic", "similar", "embedding", "语义搜索", "以图搜图"],
+    "devTools": true,
+    "main": {
+        "url": "index.html",
+        "width": 920,
+        "height": 700,
+        "minWidth": 520,
+        "minHeight": 420,
+        "alwaysOnTop": false,
+        "frame": true,
+        "resizable": true,
+        "multiple": false,
+        "backgroundColor": "#ffffff"
+    }
+}

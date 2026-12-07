@@ -33,7 +33,9 @@ read from that environment variable or from `~/.config/mise/secrets.env` (defaul
 the config file. Never commit keys or the `.db` file. One database holds one embedding space: after changing the model or
 dimension, run `index` again.
 
-Tests: `uv run pytest -q` (no network, no Eagle).
+Tests: `uv run pytest -q` (core, no network, no Eagle) and `node --test adapters/eagle-plugin/test` (plugin logic).
+
+Eagle plugin: `pwsh -NoProfile -File ops\install-eagle-plugin.ps1`, restart Eagle, open the plugin panel and choose "Semantic Search". Keep `eagle_embed.py serve` running.
 
 `serve` endpoints: `GET /health`, `GET /search?q=&k=`, `GET /like?id=&k=` (JSON, read-only, loopback only; see `docs/DESIGN.md` section 4).
 
