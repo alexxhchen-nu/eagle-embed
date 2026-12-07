@@ -147,3 +147,20 @@ dialog.lg-modal .model-msg[data-bad] { color: var(--danger); }
 .model-note[data-tone="bad"] { border-color: var(--danger); background: rgba(238, 52, 59, 0.12); }
 .model-note[data-tone="warn"] { border-color: var(--warning); background: rgba(249, 163, 0, 0.16); }
 .model-lines { margin: 0; font: 12px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Pressing a Glisse switch lifts and stretches its knob past the track (a line across the pill). Keep it inside, and turn the stretch off. */
+dialog.lg-modal { --lg-press-stretch: none; }
+dialog.lg-modal .lg-switch { overflow: hidden; }
+
+/* The modal body's scrollbar follows the theme too (it was the white system one). */
+dialog.lg-modal .lg-modal-scroll::-webkit-scrollbar, dialog.lg-modal .lg-scroll-view::-webkit-scrollbar { width: 10px; }
+dialog.lg-modal .lg-modal-scroll::-webkit-scrollbar-thumb { background: var(--ink-35); border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
+dialog.lg-modal .lg-modal-scroll::-webkit-scrollbar-track { background: transparent; }
+dialog.lg-modal .lg-modal-scroll::-webkit-scrollbar-button { display: none; }
+
+/* Glisse hides the view's own scrollbar and draws a stand-in (.lg-scroller). Theme that one, in the modal and the results list. */
+.lg-scroller::-webkit-scrollbar { width: 10px; }
+.lg-scroller::-webkit-scrollbar-thumb { background: var(--ink-35); border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
+.lg-scroller::-webkit-scrollbar-thumb:hover { background: var(--ink-70); background-clip: content-box; }
+.lg-scroller::-webkit-scrollbar-track, .lg-scroller::-webkit-scrollbar-corner { background: transparent; }
+.lg-scroller::-webkit-scrollbar-button { display: none; }
