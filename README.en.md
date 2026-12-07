@@ -21,7 +21,7 @@
 <p align="center">
   <img src="assets/readme/showcase.en.png" alt="The search window inside Eagle, dark and light theme: a search box, a similarity-scored grid of results, and buttons to clear the selection or select all in Eagle." width="100%">
 </p>
-<p align="center"><sub>🖼️ The real plugin window, captured in Eagle's own Chromium. Images are generated demo art, not anyone's library.</sub></p>
+<p align="center"><sub>🖼️ The real plugin window, captured in Eagle's own Chromium, searching the author's own library with real results. To avoid republishing other people's work, the thumbnails are reduced to a blur and are illustrative only; copyright stays with the original artists.</sub></p>
 
 ## <img src="assets/readme/icons/kubai/image.svg" height="28" alt=""> Three ways in
 
@@ -137,7 +137,7 @@ This project stands on the work below. It would not look like this without it, a
 | 🔤 **Font** | [Cal Sans](https://github.com/calcom/font) (Cal.com, via [Fontsource](https://fontsource.org/fonts/cal-sans)) | SIL OFL 1.1 |
 | ⚛️ **Runtime and libraries** | [React](https://react.dev), [Motion](https://motion.dev) (all animation), [Lucide](https://lucide.dev) (icons in the animated badge), [Floating UI](https://floating-ui.com) (tooltip placement), [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/dcastil/tailwind-merge); built with [Vite](https://vite.dev) and [Tailwind CSS](https://tailwindcss.com) | MIT / ISC |
 | 🧠 **Embedding models** | [Google Gemini Embedding 2](https://ai.google.dev/gemini-api/docs/embeddings) and [Jina Embeddings](https://jina.ai/embeddings/): turn images and text into vectors | each provider's terms |
-| 🖼️ **Cover poster art** | Generated with Google's Gemini image model (prompt in `assets/readme/source/hero-prompt.txt`); every screenshot in this README uses generated demo images | generated |
+| 🖼️ **Cover poster art** | Generated with Google's Gemini image model (prompt in `assets/readme/source/hero-prompt.txt`); the screenshots in this README are real search results with the thumbnails blurred; copyright stays with the original artists | generated |
 | 🧪 **Test environment** | [Electron](https://www.electronjs.org) 22.3.7: the same Chromium 108 as Eagle 4.0, used to verify the layout | MIT |
 
 Full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), shipped inside the plugin.

@@ -32,7 +32,9 @@ const svg = (i) => {
   const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="240" height="240" fill="url(#g)"/><circle cx="${70 + (i * 37) % 110}" cy="${80 + (i * 53) % 90}" r="${46 + (i * 11) % 30}" fill="${c}" fill-opacity=".55"/><rect x="${20 + (i * 29) % 90}" y="${130 + (i * 17) % 50}" width="120" height="36" rx="18" fill="#fff" fill-opacity=".35"/></svg>`;
   return "data:image/svg+xml;utf8," + encodeURIComponent(s);
 };
-const items = NAMES.map((name, i) => ({ id: "demo" + i, name, thumbnailURL: svg(i) }));
+const demoItems = NAMES.map((name, i) => ({ id: "demo" + i, name, thumbnailURL: svg(i) }));
+// A shot script may set window.__REAL_ITEMS__ (id, name, score, thumbnailURL) to show real results instead of the generated ones.
+const cur = () => window.__REAL_ITEMS__ || demoItems;
 
 const json = (o) => new Response(JSON.stringify(o), { status: 200, headers: { "Content-Type": "application/json" } });
 const of = window.fetch.bind(window);
@@ -40,7 +42,7 @@ window.fetch = (u, o) => {
   const url = String(u);
   if (url.includes("/config")) return Promise.resolve(json(cfg));
   if (demo && url.includes("/health")) return Promise.resolve(json({ model: "gemini-embedding-2", dim: 1536, vectors: 924, eagle: true }));
-  if (demo && /\/(search|like)\?/.test(url)) return Promise.resolve(json({ results: items.map((it, i) => ({ id: it.id, score: 0.82 - i * 0.025 })) }));
+  if (demo && /\/(search|like)\?/.test(url)) return Promise.resolve(json({ results: cur().map((it, i) => ({ id: it.id, score: it.score ?? 0.82 - i * 0.025 })) }));
   return of(u, o);
 };
 localStorage.setItem("eagleEmbed.serveToken", "abc");
@@ -49,6 +51,6 @@ window.eagle = {
   onPluginCreate: (cb) => setTimeout(cb, 0), onPluginShow() {}, onThemeChanged() {},
   app: { theme, locale },
   window: { setSize: async () => {} },
-  item: { select: async () => {}, getByIds: async (ids) => items.filter((it) => ids.includes(it.id)) },
+  item: { select: async () => {}, getByIds: async (ids) => cur().filter((it) => ids.includes(it.id)) },
   log: { info() {}, warn() {}, error() {}, debug() {} },
 };

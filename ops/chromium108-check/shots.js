@@ -50,7 +50,28 @@ const settings = async (win, ev) => {
 // Store covers: the real search window in each locale Eagle's Plugin Center asks for, with a query written in that language.
 const COVER_QUERY = { en: "soft pastel gradient poster", zh_CN: "柔和的粉彩渐变海报", zh_TW: "柔和的粉彩漸層海報", ja_JP: "やわらかいパステルのグラデーションポスター" };
 
+// README boards with real search results. REAL_RESULTS is a JSON file {zh: [...], en: [...]} of {id, name, score, thumbnailURL}.
+const REAL_QUERY = { zh: "复古手绘海报", en: "retro hand-drawn poster" };
+
 app.whenReady().then(async () => {
+  if (process.env.SHOT_SET === "real") {
+    const real = JSON.parse(fs.readFileSync(process.env.REAL_RESULTS, "utf8"));
+    for (const lang of ["zh", "en"]) {
+      for (const [theme, tag] of [["DARK", "dark"], ["LIGHT", "light"]]) {
+        const step = async (win, ev) => {
+          await ev(`window.__REAL_ITEMS__ = ${JSON.stringify(real[lang])}`);
+          await ev(`document.querySelector("input").focus()`);
+          win.webContents.insertText(REAL_QUERY[lang]);
+          await sleep(200);
+          for (const type of ["keyDown", "keyUp"]) win.webContents.sendInputEvent({ type, keyCode: "Enter" });
+          await sleep(4200);
+        };
+        await shoot(theme, lang === "zh" ? "zh_CN" : "en", step, `real/${tag}-${lang}.png`);
+      }
+    }
+    app.exit(0);
+    return;
+  }
   if (process.env.SHOT_SET === "covers") {
     for (const [locale, text] of Object.entries(COVER_QUERY)) {
       const typeQuery = async (win, ev) => {

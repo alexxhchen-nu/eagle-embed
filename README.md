@@ -21,7 +21,7 @@
 <p align="center">
   <img src="assets/readme/showcase.zh.png" alt="Eagle 里的搜索窗口，深色和浅色两种主题：搜索框、带相似度的结果网格，以及“取消选择”和“在 Eagle 中全选”按钮。" width="100%">
 </p>
-<p align="center"><sub>🖼️ 这是在 Eagle 自己的 Chromium 里截的真实插件窗口。图片是生成的演示图，不是任何人的资料库。</sub></p>
+<p align="center"><sub>🖼️ 真实插件窗口，在 Eagle 自己的 Chromium 里截取，搜索的是作者自己的资料库，结果来自真实检索。为避免转载他人作品，缩略图已做低清模糊处理，仅作示意，版权归原作者。</sub></p>
 
 ## <img src="assets/readme/icons/kubai/image.svg" height="28" alt=""> 三种用法
 
@@ -137,7 +137,7 @@ Eagle 4.0 运行的是 Electron 22（Chromium 108），比你的浏览器旧。[
 | 🔤 **字体** | [Cal Sans](https://github.com/calcom/font)（Cal.com，经由 [Fontsource](https://fontsource.org/fonts/cal-sans)） | SIL OFL 1.1 |
 | ⚛️ **运行时与基础库** | [React](https://react.dev)、[Motion](https://motion.dev)（所有动画）、[Lucide](https://lucide.dev)（动画徽章里的图标）、[Floating UI](https://floating-ui.com)（提示气泡的定位）、[clsx](https://github.com/lukeed/clsx)、[tailwind-merge](https://github.com/dcastil/tailwind-merge)；构建用 [Vite](https://vite.dev) 和 [Tailwind CSS](https://tailwindcss.com) | MIT / ISC |
 | 🧠 **嵌入模型** | [Google Gemini Embedding 2](https://ai.google.dev/gemini-api/docs/embeddings) 和 [Jina Embeddings](https://jina.ai/embeddings/)：把图片和文字变成向量 | 各服务商条款 |
-| 🖼️ **封面海报图** | 由 Google 的 Gemini 图像模型生成（提示词在 `assets/readme/source/hero-prompt.txt`）；README 里的截图用的都是生成的演示图 | 生成内容 |
+| 🖼️ **封面海报图** | 由 Google 的 Gemini 图像模型生成（提示词在 `assets/readme/source/hero-prompt.txt`）；README 里的截图是真实检索结果，缩略图已模糊处理，版权归原作者 | 生成内容 |
 | 🧪 **测试环境** | [Electron](https://www.electronjs.org) 22.3.7：和 Eagle 4.0 同一版 Chromium 108，用来验证布局 | MIT |
 
 完整的许可证原文见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，随插件一起分发。
