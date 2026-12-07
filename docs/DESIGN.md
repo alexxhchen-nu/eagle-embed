@@ -25,8 +25,8 @@ and lists the images whose fingerprints are closest.
 | **Eagle local API** (`localhost:41595`) | Eagle's front desk: other programs on your PC can ask it for the image list and thumbnails. Works only while Eagle is open | existing |
 | **Gemini Embedding 2** (Google) | The fingerprint maker. Takes an image or a sentence, returns the numbers. About $0.00012 per image | existing service |
 | **`embeddings.db`** (`D:\Eagle\`) | A notebook of fingerprints, one line per image (7.5 MB for 912 images). Can be deleted and rebuilt for about $0.1 | **built** |
-| **Indexer** | The clerk. Finds images without a fingerprint, gets one from Gemini, writes it in the notebook. Skips everything already done | **built** (inside one script) |
-| **Searcher** | The matcher. Compares your question's fingerprint with every image's and returns the closest | **built** (inside one script) |
+| **Indexer** | The clerk. Finds images without a fingerprint, gets one from Gemini, writes it in the notebook. Skips everything already done | **built** |
+| **Searcher** | The matcher. Compares your question's fingerprint with every image's and returns the closest | **built** |
 | **Watcher** (`eagle-organize-watch`) | The doorbell. A new image in Eagle gets tagged and renamed, then the indexer is told | **built** (hook added; not yet exercised by a real new image) |
 | **`serve`** | A small always-on receptionist: other programs send it a web request and get search results back. Listens on your PC only | **planned** |
 | **Eagle plugin** | A search window inside Eagle: search box, thumbnails, click to jump to the image | **planned** |
@@ -35,18 +35,18 @@ and lists the images whose fingerprints are closest.
 
 ## 3. Modules
 
-Today everything is one 250-line script. The design below splits it into modules whose interfaces
-stay small, so each piece can change without the others.
+The script was split into the `eagle_search/` package (slice 0, done). `eagle_embed.py` is now only a
+launcher, so the watcher hook and the README commands are unchanged. Interfaces stay small, so each piece can change without the others.
 
 ### Core modules (inside one Python package)
 
 | Module | Interface (what a caller must know) | Hidden behind it | Adapters at its seam |
 |---|---|---|---|
 | **Library** | `images() -> [ImageRef(id, name, ext, sig)]`; `thumbnail(id) -> JPEG bytes, longest side ≤ 1024`. Raises `LibraryUnavailable` when the source cannot be read. Deleted and non-image items are never returned | Eagle HTTP calls, percent-encoded paths, resizing, RGBA flattening | `EagleApi` (now); `FakeLibrary` (tests); a plain folder of images (possible later) |
-| **Embedder** | `name`, `dim`; `image(bytes) -> vector`; `query(text) -> vector`. Vectors are unit length. Raises `EmbedderError` after its own retries | Gemini REST shape, batching, backoff, the `task: search result \| query:` prefix, renormalising | `GeminiEmbedder` (now); `FakeEmbedder` (tests); Jina or a local model (possible later) |
-| **Store** | `known() -> {id: (sig, model, dim)}`; `put(rows)`; `drop(ids)`; `rename(id, name)`; `vectors(model, dim) -> (ids, names, matrix)`; `version()` changes whenever contents change | SQLite, WAL, BLOB packing, transactions | `SqliteStore` (now); `MemoryStore` (tests) |
+| **Embedder** | `name`, `dim`; `images(blobs: [bytes]) -> [vector]` (one per JPEG, same order); `query(text) -> vector`. Vectors are unit length. Raises `EmbedderError` after its own retries, or when no key is configured (checked on first use, so `like` and `stats` work without a key) | Gemini REST shape, batching, backoff, the `task: search result \| query:` prefix, renormalising | `GeminiEmbedder` (now); `FakeEmbedder` (tests); Jina or a local model (possible later) |
+| **Store** | `known() -> {id: (sig, model, dim)}`; `put(rows)`; `drop(ids)`; `rename([(id, name)])`; `vectors(model, dim) -> (ids, names, matrix)`; `summary() -> [(model, dim, count)]`; `version()` changes whenever contents change, including from another process | SQLite, WAL, BLOB packing, transactions | `SqliteStore` and `MemoryStore` (both built) |
 | **Indexer** (deep) | `sync(limit=None) -> Report(embedded, skipped, removed, failed)`. Idempotent. One writer at a time | Diffing by signature, batching 16 at a time, per-batch commit, skipping unreadable images | none: it is a caller of the three modules above |
-| **Searcher** (deep) | `text(q, k) -> [Hit(id, name, score)]`; `similar(id_or_name, k) -> [Hit]`. Sorted by score, best first. Raises `IndexEmpty`, `UnknownItem`, `Ambiguous(names)` | One matrix–vector product, caching the matrix until `Store.version()` changes | none |
+| **Searcher** (deep) | `text(q, k) -> [Hit(id, name, score)]`; `resolve(ref) -> (id, name)` where `ref` is an id or a fragment of exactly one name; `similar(id, k) -> [Hit]`. Sorted by score, best first, exactly `k` hits (the item itself excluded). Raises `IndexEmpty`, `UnknownItem`, `Ambiguous(names)` | One matrix–vector product, caching the matrix until `Store.version()` changes | none |
 
 The **Indexer and Searcher are the deep modules**: two short interfaces carry almost all of the
 behaviour. Library, Embedder and Store are small adapters-in-waiting: each exists because something
@@ -136,7 +136,7 @@ sequenceDiagram
   Indexer->>Store: known()
   loop new or changed images, 16 per batch
     Indexer->>Library: thumbnail(id)
-    Indexer->>Embedder: image(bytes)
+    Indexer->>Embedder: images(blobs)
     Indexer->>Store: put(rows)
   end
   Indexer->>Store: drop(removed ids), rename(changed names)
@@ -208,7 +208,7 @@ Each slice depends only on the interface of the one before it, and can ship alon
 
 | # | Slice | Done when |
 |---|---|---|
-| 0 | Split the script into the modules of section 3, no behaviour change | `index` reports 0 to embed; `stats` shows 912 vectors; the same query returns the same ranking as before |
+| 0 | Split the script into the modules of section 3, no behaviour change | **Done.** `index` reports 0 to embed; `stats` shows 912 vectors; the 3 search queries return identical output to before. One intended difference: `like` used to print k+1 hits (an off-by-one) and now prints exactly k |
 | 1 | Tests through the interfaces using `FakeLibrary`, `FakeEmbedder`, `MemoryStore` | skip-unchanged, rename-without-re-embed, remove-deleted, ranking order, `IndexEmpty`, `Ambiguous` |
 | 2 | `serve` per section 4 | `curl` returns documented JSON for each row; a search after `sync` sees new vectors |
 | 3 | Flow Launcher plugin (Python, calls `serve`) | `es <text>` lists results; Enter opens `eagle://item/<id>` |
