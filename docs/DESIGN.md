@@ -28,9 +28,9 @@ and lists the images whose fingerprints are closest.
 | **Indexer** | The clerk. Finds images without a fingerprint, gets one from Gemini, writes it in the notebook. Skips everything already done | **built** |
 | **Searcher** | The matcher. Compares your question's fingerprint with every image's and returns the closest | **built** |
 | **Watcher** (`eagle-organize-watch`) | The doorbell. A new image in Eagle gets tagged and renamed, then the indexer is told | **built** (hook added; not yet exercised by a real new image) |
-| **`serve`** | A small always-on receptionist: other programs send it a web request and get search results back. Listens on your PC only | **built** (run with `eagle_embed.py serve`; not yet started automatically at logon) |
+| **`serve`** | A small always-on receptionist: other programs send it a web request and get search results back. Listens on your PC only | **built**; starts at logon through the scheduled task `eagle-embed-serve` (`ops/eagle-embed-serve-task.ps1`), checked running under that task. Reboot not yet tried |
 | **Eagle plugin** | A search window inside Eagle: search box, thumbnails, click to jump to the image | **built and working** in a real window (search, thumbnails, dark theme, click-to-select); a few buttons not yet exercised (see slice 4) |
-| **Flow Launcher plugin** | Type `es retro poster` in Flow Launcher and get the results | **planned** |
+| **Flow Launcher plugin** | Type `es retro poster` in Flow Launcher and get the results | **built**, Flow loads it ("Eagle Semantic Search" in Flow's log); the program answers correctly when run directly; typing in Flow itself not yet tried (see slice 3) |
 | **Agent access (MCP)** | Lets an AI agent search your library | later |
 
 ## 3. Modules
@@ -109,7 +109,7 @@ skills/eagle-embed/                agent manual for the search tool             
 skills/eagle-organize/             copy of the tagging/renaming organizer + watcher          (copied, see docs/MIGRATION.md)
 ops/                               scheduled-task registration                               (copied)
 assets/ai-action/                  Eagle AI Action template                                  (copied)
-adapters/flow-launcher/            own plugin.json, main.py, Images/                         (planned)
+adapters/flow-launcher/            plugin.json, plugin.go (Go, one exe), tests, Images/      (built)
 adapters/eagle-plugin/             own manifest.json, index.html, css/, js/, test/            (built)
 docs/
 ```
@@ -121,7 +121,7 @@ docs/
 | Installed in | `%APPDATA%\FlowLauncher\Plugins\<folder>` (the `userdata` command opens it) | Eagle's plugin menu, created via Developer Options |
 | Talks to | `serve` over HTTP, standard library only | `serve` over HTTP with `fetch`; Eagle through `eagle.item` |
 | Opens a result with | `eagle://item/<id>` | `eagle.item.select([id])` |
-| Own install script | `ops/install-flow-plugin.ps1` (planned) | `ops/install-eagle-plugin.ps1` (built: links the folder into Eagle's Plugins folder) |
+| Own install script | `ops/install-flow-plugin.ps1` (built: runs the Go tests, builds the exe, copies it into Flow's Plugins folder) | `ops/install-eagle-plugin.ps1` (built: links the folder into Eagle's Plugins folder) |
 
 They are separate setups because every row differs, and a change to one cannot break the other.
 They stay in one repository so the contract and the core change together. If the Flow plugin is ever
@@ -185,9 +185,11 @@ Source: `develop-python-plugins.md`, `plugin.json.md`, `json-rpc.md`, `AllowedLa
 | Flow calls `query` every time the user types; for executable plugins it starts the process per call, passes the JSON request as the first argument, reads the reply from stdout and the process exits. Output on stderr can be treated as an error | The plugin must start fast and print only JSON to stdout. This is why it calls the always-on `serve` and never `uv run eagle_embed.py` (which would start Python and load numpy on each keystroke) |
 | Local testing: run `userdata` in Flow, copy the plugin folder into `Plugins`, run Restart Flow Launcher. Python and JS plugins can then be edited in place. Two folders with one `ID`: only the highest `Version` loads; equal versions load neither | Keep one folder per plugin `ID` |
 
-Checked on this machine (2026-12-07): Flow Launcher 2.1.4 is installed and is the latest release; its `Plugins` folder (`%APPDATA%\FlowLauncher\Plugins`) is empty; `PythonExecutablePath` is empty, so Flow would download its own embedded Python for a Python plugin. Machine rules say mise owns every runtime, so before a Python plugin is installed either set `PythonExecutablePath` to the mise Python or build an Executable plugin.
+Checked on this machine (2026-12-07): Flow Launcher 2.1.4 is installed and is the latest release; its `PythonExecutablePath` is empty, so Flow would download its own embedded Python for a Python plugin. Machine rules say mise owns every runtime, so the plugin is an **Executable plugin written in Go** (mise provides Go 1.27): one `.exe`, no runtime for Flow to download, fast start. Built output is not committed (`*.exe` is ignored); `ops/install-flow-plugin.ps1` rebuilds it.
 
-Not yet verified, to check before slice 3: whether a Python plugin is also started per call (the docs state it for executable plugins and describe Python as a JSON-RPC subprocess); what `PythonV2` and `ExecutableV2` change (the docs list the names only); whether `Flow.Launcher.OpenUrl` or `ShellRun` opens an `eagle://` link; how much time a Python start costs per keystroke; whether Flow debounces typing.
+Behaviour built in because Flow starts a process per call: results are capped at 12; queries under 2 characters do not call the service; a cross-process **debounce** (each keystroke writes a ticket file, waits 300 ms, and only the newest ticket searches) so typing does not send one embedding request per letter; `es like <name part>` finds similar items; Shift+Enter offers "Copy name" and "Copy Eagle link"; when `serve` is down the first row offers to start the scheduled task; the service address comes from `EAGLE_EMBED_URL` and only loopback is accepted.
+
+Not yet verified: that `Flow.Launcher.OpenUrl` opens an `eagle://` link (the documented built-in action is "open a URL in the default browser"; `eagle://` is registered to Eagle in Windows); that `ShellRun` starts the task; how Flow treats the stdout of a process it has already moved on from; icons per result (the docs give `IcoPath` as a path relative to the plugin folder, so item thumbnails would need `serve` to return one). `PythonV2` and `ExecutableV2` are listed in Flow's API but undocumented; this plugin uses `executable`.
 
 ## 5. Flows
 
@@ -283,13 +285,13 @@ Each slice depends only on the interface of the one before it, and can ship alon
 | 0 | Split the script into the modules of section 3, no behaviour change | **Done.** `index` reports 0 to embed; `stats` shows 912 vectors; the 3 search queries return identical output to before. One intended difference: `like` used to print k+1 hits (an off-by-one) and now prints exactly k |
 | 1 | Tests through the interfaces using `FakeLibrary`, `FakeEmbedder`, `MemoryStore` | **Done.** Skip-unchanged, rename-without-re-embed, remove-deleted, ranking order, `IndexEmpty`, `Ambiguous`, both stores against one contract, plus settings, the two embedding adapters (against a stub server), `check`, and `serve` (handler and real socket) |
 | 2 | `serve` per section 4 | **Done.** Every row of the table was exercised with `curl` against the live server and by tests; a search after another connection indexed sees the new vectors without a restart |
-| 3 | Flow Launcher plugin (Python, calls `serve`) | `es <text>` lists results; Enter opens `eagle://item/<id>` |
+| 3 | Flow Launcher plugin (Executable, Go, calls `serve`) | **Built; direct-run verified.** 10 Go tests; Flow loads it; the exe returns correct results for a search, `like` and the context menu when run with Flow's JSON request (about 1.6 s, of which 0.3 s is the debounce). Done when typing `es 复古海报` in Flow shows results and Enter opens the item in Eagle |
 | 4 | Eagle window plugin | **Done.** Verified from the user's screenshots of the real window: opens, health dot green, the query 复古手绘海报 returns cards with thumbnails and "63% similar" etc., dark theme applied, requests from the plugin window to `serve` work (CORS fine), and **clicking a card selects that item in Eagle** (the clicked card is highlighted and Eagle's detail panel shows the same item, 飞跃蓝天的攀岩女孩 波尔图摇滚赛事海报). The hover "Similar" button is visible. Also 13 Node tests of its logic. **Not yet exercised:** pressing "Similar", "Select all in Eagle", "Back", and the red-dot messages when `serve` is stopped |
 | 5 | Agent access (MCP) | an agent can call search and similar |
 
 ## 11. Open questions
 
-- Autostart of `serve`: a logon scheduled task like the existing watcher (not written yet).
+- Autostart of `serve`: done (scheduled task). After a reboot it should come up by itself; not yet observed.
 - CORS for the Eagle plugin window: works (search results appeared in the real plugin window).
 - `JinaEmbedder` has never run against the real API (no Jina key on this machine): run `eagle_embed.py check` after adding `JINA_API_KEY`. Its image encoding (raw base64) and its response shape (`data[].embedding`) are inferred from Jina's schema.
 - The watcher hook has not yet run on a real newly added image.

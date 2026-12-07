@@ -35,7 +35,13 @@ dimension, run `index` again.
 
 Tests: `uv run pytest -q` (core, no network, no Eagle) and `node --test adapters/eagle-plugin/test` (plugin logic).
 
-Eagle plugin: `pwsh -NoProfile -File ops\install-eagle-plugin.ps1`, restart Eagle, open the plugin panel and choose "Semantic Search". Keep `eagle_embed.py serve` running.
+Eagle plugin: `pwsh -NoProfile -File ops\install-eagle-plugin.ps1`, restart Eagle, open the plugin panel and choose "Semantic Search".
+
+Flow Launcher plugin (keyword `es`, e.g. `es 复古海报`, `es like taigu`): `pwsh -NoProfile -File ops\install-flow-plugin.ps1` (needs Go; runs its tests, builds the exe), then restart Flow Launcher.
+
+Start `serve` at logon (both plugins need it): `pwsh -NoProfile -File ops\eagle-embed-serve-task.ps1`.
+
+**Switching the embedding model.** The plugins hold no model setting; they ask `serve`, which uses the core settings. To switch: edit `~/.config/eagle-embed/config.toml` (provider, model, dim, base_url, api_key_env), run `uv run --script eagle_embed.py check`, run `index` (re-embeds every image; the old vectors stay until then), then restart `serve` (`Stop-ScheduledTask eagle-embed-serve; Start-ScheduledTask eagle-embed-serve`). The Eagle plugin's status dot tooltip shows the model in use.
 
 `serve` endpoints: `GET /health`, `GET /search?q=&k=`, `GET /like?id=&k=` (JSON, read-only, loopback only; see `docs/DESIGN.md` section 4).
 
