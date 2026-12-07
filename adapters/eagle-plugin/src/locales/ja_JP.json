@@ -14,7 +14,8 @@
     "hint": "どの言語でも使えます。結果の「似た画像を探す」も使えます。"
   },
   "loading": {
-    "label": "検索中…"
+    "label": "検索中…",
+    "detail": "説明文をベクトルに変換し、インデックス済みの画像と照合しています"
   },
   "status": {
     "checking": "確認中",
@@ -23,7 +24,8 @@
     "down": "オフライン",
     "detail": "{model} @ {dim}、{n} 枚の画像をインデックス済み",
     "eagleDown": "（Eagle API に接続できません）",
-    "checkingDetail": "検索サービスを確認しています"
+    "checkingDetail": "検索サービスを確認しています",
+    "checkingBase": "{base}/health に接続し、モデルとインデックス数を取得しています"
   },
   "empty": {
     "nothing": "見つかりませんでした。",
@@ -115,6 +117,11 @@
       "keyEnv": "GEMINI_API_KEY のような変数名（大文字、数字、アンダースコア）。",
       "url": "http:// か https:// で始めてください。",
       "locked": "環境変数で設定されているため、ここでは変更できません。"
-    }
+    },
+    "loadingDetail": "{base} に接続し、/config からモデル設定を読み込んでいます"
+  },
+  "progress": {
+    "elapsed": "{s} 秒経過",
+    "slow": "通常より時間がかかっています。サービスが起動中か、埋め込み API が遅い可能性があります。"
   }
 }

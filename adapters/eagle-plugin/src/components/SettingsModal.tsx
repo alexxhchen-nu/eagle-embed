@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button, Input, Modal } from "glisse";
 import { OutlineSwitch } from "@/components/OutlineSwitch";
 import { RefreshButton } from "@/components/motion/refresh-button";
+import { ProgressStatus } from "@/components/ProgressStatus";
 import { ModelSettings } from "@/components/ModelSettings";
 import { applyGlassBend, loadGlassBend } from "@/lib/host";
 import { t } from "@/lib/translate";
@@ -48,7 +49,11 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
                     <section className="set-section set-row">
                         <div className="min-w-0">
                             <div className="set-title">{t("settings.service")}</div>
-                            <div className="setting-hint truncate text-xs" title={health.detail}>{health.detail}</div>
+                            {health.state === "checking" ? (
+                                <ProgressStatus compact label={health.detail} detail={t("status.checkingBase", { base })} />
+                            ) : (
+                                <div className="setting-hint truncate text-xs" title={health.detail}>{health.detail}</div>
+                            )}
                         </div>
                         <RefreshButton className="check-btn" onRefresh={onCheck} labels={{ refresh: t("settings.check"), refreshing: t("settings.checking"), updated: t("settings.checked") }} />
                     </section>

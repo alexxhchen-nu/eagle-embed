@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Button, Input, SegmentedControl, Select } from "glisse";
 import { RefreshButton } from "@/components/motion/refresh-button";
+import { ProgressStatus } from "@/components/ProgressStatus";
 import type { ConfigReply, EmbedField, EmbedSettings, SaveReply, TestReply } from "@/lib/api";
 import { TOKEN_PATH_HINT } from "@/lib/host";
 import { changeModel, changeProvider, dimRange, ENV_NAME, keyStatus, modelsOf, toForm, toSettings, validate, type FormValues, type Problem } from "@/lib/modelForm";
@@ -59,7 +60,7 @@ export function ModelSettings({ open, base, onChanged }: Props) {
                     <Button size="sm" className="mt-2" onClick={() => void s.load()} loading={s.loading}>{t("model.retry")}</Button>
                 </Note>
             )}
-            {!s.config && s.loading && <p className="setting-hint text-xs">{t("model.loading")}</p>}
+            {!s.config && s.loading && <ProgressStatus compact label={t("model.loading")} detail={t("model.loadingDetail", { base })} />}
 
             {s.config && s.mode === "file" && <FileView config={s.config} reload={s.reload} />}
             {s.config && s.mode === "plugin" && <FormView config={s.config} test={s.test} save={s.save} />}

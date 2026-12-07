@@ -67,6 +67,17 @@ test("no component picks a Dots Engine renderer (the DOM and SVG ones emit color
     for (const file of components) assert.doesNotMatch(read(file), /\brenderer=|dot-matrix-(dom|svg|webgl)/, `${file}: use the default canvas renderer`);
 });
 
+test("the settings scroll box never scrolls sideways, and its gutter is defined once", () => {
+    const css = read("src/index.css");
+    const box = rules(css).filter((r) => r.selector === ".settings-scroll");
+    assert.ok(box.some((r) => /overflow-x\s*:\s*hidden/.test(r.body)), ".settings-scroll needs overflow-x: hidden");
+    // Glisse's SegmentedControl has a hidden label layer wider than itself. The side padding keeps it inside the box; a second
+    // .settings-stack padding rule once silently overrode the first and the box scrolled sideways again.
+    const stack = rules(css).filter((r) => r.selector === ".settings-stack" && /(^|;)\s*padding\s*:/.test(r.body));
+    assert.equal(stack.length, 1, ".settings-stack must set padding in exactly one rule");
+    assert.match(stack[0].body, /padding\s*:\s*0\s+(1[6-9]|[2-9]\d)px/, "keep at least 16px side padding so the segmented control's label layer fits");
+});
+
 test("the detectors catch what they exist for", () => {
     assert.deepEqual(glassOverrides(".lg-switch-thumb { box-shadow: none; }"), [".lg-switch-thumb { box-shadow: none }"]);
     assert.equal(glassOverrides("dialog.lg-modal .lg-input { background: red !important; }").length, 1);

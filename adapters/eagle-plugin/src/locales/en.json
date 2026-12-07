@@ -14,7 +14,8 @@
     "hint": "Works in any language, or press “find more like this” on a result."
   },
   "loading": {
-    "label": "Searching…"
+    "label": "Searching…",
+    "detail": "Turning your description into a vector and matching it against the indexed images"
   },
   "status": {
     "checking": "Checking",
@@ -23,7 +24,8 @@
     "down": "Offline",
     "detail": "{model} @ {dim}, {n} images indexed",
     "eagleDown": "(Eagle API unreachable)",
-    "checkingDetail": "Checking the search service"
+    "checkingDetail": "Checking the search service",
+    "checkingBase": "Connecting to {base}/health to read the model and index size"
   },
   "empty": {
     "nothing": "Nothing found.",
@@ -115,6 +117,11 @@
       "keyEnv": "A variable name like GEMINI_API_KEY (capitals, digits, underscores).",
       "url": "Start with http:// or https://.",
       "locked": "Set by the environment, so it cannot change here."
-    }
+    },
+    "loadingDetail": "Connecting to {base} and reading /config"
+  },
+  "progress": {
+    "elapsed": "{s}s elapsed",
+    "slow": "Longer than usual: the service may still be starting, or the embedding API is slow."
   }
 }

@@ -14,7 +14,8 @@
     "hint": "支援任何語言，也可以在結果上按「找相似」。"
   },
   "loading": {
-    "label": "搜尋中…"
+    "label": "搜尋中…",
+    "detail": "正在把描述轉成向量，並與已索引的圖片逐一比對"
   },
   "status": {
     "checking": "檢查中",
@@ -23,7 +24,8 @@
     "down": "未連線",
     "detail": "{model} @ {dim}，已索引 {n} 張圖片",
     "eagleDown": "（無法連線 Eagle API）",
-    "checkingDetail": "正在檢查搜尋服務"
+    "checkingDetail": "正在檢查搜尋服務",
+    "checkingBase": "正在連線 {base}/health，讀取模型與索引數量"
   },
   "empty": {
     "nothing": "找不到結果。",
@@ -115,6 +117,11 @@
       "keyEnv": "請填變數名稱，如 GEMINI_API_KEY（大寫字母、數字、底線）。",
       "url": "請以 http:// 或 https:// 開頭。",
       "locked": "由環境變數設定，無法在此修改。"
-    }
+    },
+    "loadingDetail": "正在連線 {base}，讀取 /config 中的模型設定"
+  },
+  "progress": {
+    "elapsed": "已等待 {s} 秒",
+    "slow": "比平常慢：服務可能仍在啟動，或嵌入介面回應較慢。"
   }
 }

@@ -9,3 +9,4 @@ secrets.env
 node_modules/
 window-state.json
 adapters/eagle-plugin/dist/
+ops/chromium108-check/out-*.png

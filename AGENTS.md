@@ -19,6 +19,7 @@ Read the matching note in `docs/solutions/` first. For the Eagle plugin UI that 
 - Glisse draws its own glass. Change only layout and `--lg-*` variables. Never override its background, border, shadow or blur, and never give `SegmentedControl` a width or class.
 - Every user-facing string goes through `t()` and needs an entry in all four files in `src/locales/`. `test/translate.test.ts` enforces equal keys and placeholders.
 - The window loads from `file://`: one classic deferred script, no module scripts, workers inline. `test/build.test.ts` guards this.
+- After a layout or scroll change run `pwsh -NoProfile -File ops\chromium108-check\run.ps1`: it measures the built plugin in Electron 22.3.7, Eagle's own Chromium 108, with real wheel and focus input. A headless Chromium screenshot is not proof for Eagle.
 - Apply a plugin change with `pwsh -NoProfile -File ops\install-eagle-plugin.ps1`, then restart Eagle. Eagle also remembers the window size in `window-state.json`; the plugin resets it on start.
 
 ## Safety

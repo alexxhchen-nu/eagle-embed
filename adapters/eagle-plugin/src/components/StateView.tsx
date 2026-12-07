@@ -1,5 +1,5 @@
 import { TextReveal } from "@/components/motion/text-reveal";
-import { TextShimmer } from "@/components/motion/text-shimmer";
+import { ProgressStatus } from "@/components/ProgressStatus";
 import { RadarCircle } from "@/components/ui/radar-circle/radar-circle";
 import { SparkleCircle } from "@/components/ui/sparkle-circle/sparkle-circle";
 import { CrossCircle } from "@/components/ui/cross-circle/cross-circle";
@@ -25,7 +25,7 @@ export function StateView({ view }: { view: Exclude<View, { kind: "results" }> }
             {view.kind === "loading" && (
                 <>
                     <RadarCircle size={72} color={ACCENT} aria-label={t("loading.label")} />
-                    <TextShimmer className="text-sm">{t("loading.label")}</TextShimmer>
+                    <ProgressStatus label={t("loading.label")} detail={t("loading.detail")} />
                 </>
             )}
             {view.kind === "empty" && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{view.message}</p>}
