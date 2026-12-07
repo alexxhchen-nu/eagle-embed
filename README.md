@@ -21,7 +21,7 @@ It only reads. Nothing in your library is changed, renamed or moved.
 
 ## Three ways in
 
-| | |
+| Where | What you get |
 |---|---|
 | **Inside Eagle** | A search window in the plugin panel. Follows Eagle's light and dark theme, and speaks English, 简体中文, 繁體中文 and 日本語. "Similar" finds more like the selected image. |
 | **Anywhere on Windows** | In Flow Launcher, type `es retro poster`. Enter opens the image in Eagle. |
