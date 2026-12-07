@@ -34,7 +34,7 @@
 🧠 You pick the model, **Gemini Embedding 2** (default) or **Jina**, with your own API key and, if you like, your own gateway URL. Switch it in the plugin's Settings or in a config file.
 
 <a id="install"></a>
-## <img src="assets/readme/icons/kubai/settings.svg" height="28" alt=""> 📦 Install
+## <img src="assets/readme/icons/kubai/settings.svg" height="28" alt=""> Install
 
 You need Windows, Eagle 4 (running), [uv](https://docs.astral.sh/uv/), and an API key from [Google AI Studio](https://aistudio.google.com/apikey) or [Jina](https://jina.ai/embeddings/).
 
@@ -84,7 +84,7 @@ uv run --script eagle_embed.py search "retro hand-drawn poster" -k 20
 uv run --script eagle_embed.py like <item id or part of a name>
 ```
 
-## <img src="assets/readme/icons/dots/database.svg" height="28" alt=""> ⚙️ How it works
+## <img src="assets/readme/icons/dots/database.svg" height="28" alt=""> How it works
 
 <p align="center">
   <img src="assets/readme/how-it-works.en.svg" alt="Once: your Eagle library sends thumbnails to Gemini or Jina, which return a vector per image that is stored in embeddings.db on your PC. Every search: your words are embedded by the local serve process, the nearest vectors are found, and the plugin opens the match in Eagle." width="100%">
@@ -92,7 +92,7 @@ uv run --script eagle_embed.py like <item id or part of a name>
 
 Search is an exact dot product over every stored vector. At library scale that is instant, so there is no approximate index to tune. The `serve` interface, settings and decisions are in [docs/DESIGN.md](docs/DESIGN.md).
 
-## <img src="assets/readme/icons/dots/model.svg" height="28" alt=""> 🧪 Choose a model
+## <img src="assets/readme/icons/dots/model.svg" height="28" alt=""> Choose a model
 
 | | Gemini Embedding 2 | Jina |
 |---|---|---|
@@ -103,7 +103,7 @@ Search is an exact dot product over every stored vector. At library scale that i
 Two ways to change it, both writing `~/.config/eagle-embed/config.toml`: edit the file and press **Reload from file** in the plugin's Settings, or use **Settings > Embedding model** (provider, model, dimension, base URL, key variable and the key itself, with a Test button). One database holds one embedding space, so after changing the model run `index` again; until then search says nothing is indexed.
 
 <a id="data"></a>
-## <img src="assets/readme/icons/dots/shield.svg" height="28" alt=""> 🛡️ Your data
+## <img src="assets/readme/icons/dots/shield.svg" height="28" alt=""> Your data
 
 - 📤 Each image is sent **once**, as a **thumbnail (longest side 1024 px)**, to the embedding provider you chose, when you run `index`. **Originals never leave your PC.** Your search text is sent when you search.
 - 💳 Use a **paid-tier Gemini key**. Google's free tier may use submitted content to improve its products.
@@ -111,7 +111,7 @@ Two ways to change it, both writing `~/.config/eagle-embed/config.toml`: edit th
 - 🔐 The search service listens on `127.0.0.1` and refuses any other address. Changing the model needs a token that exists only on your PC.
 - 🙅 The plugins collect nothing and send nothing anywhere except to that local service.
 
-## <img src="assets/readme/icons/dots/chip.svg" height="28" alt=""> 🛠️ Develop
+## <img src="assets/readme/icons/dots/chip.svg" height="28" alt=""> Develop
 
 ```powershell
 uv run pytest -q                                      # core: no network, no Eagle needed
@@ -123,7 +123,7 @@ pwsh -NoProfile -File ops\package-release.ps1         # builds the two release f
 
 Eagle 4.0 runs Electron 22 (Chromium 108), older than your browser. [AGENTS.md](AGENTS.md) lists what that rules out and how the glass UI is kept stable; [docs/solutions](docs/solutions) records mistakes already paid for.
 
-## <img src="assets/readme/icons/dots/heart.svg" height="28" alt=""> 💙 Credits and references
+## <img src="assets/readme/icons/dots/heart.svg" height="28" alt=""> Credits and references
 
 This project stands on the work below. It would not look like this without it, and thanks go to every author:
 
@@ -142,6 +142,6 @@ This project stands on the work below. It would not look like this without it, a
 
 Full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), shipped inside the plugin.
 
-## <img src="assets/readme/icons/kubai/check.svg" height="28" alt=""> 📄 License
+## <img src="assets/readme/icons/kubai/check.svg" height="28" alt=""> License
 
 MIT, see [LICENSE](LICENSE). The plugin bundles third-party code and fonts under their own licenses (table above and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). The dot-matrix pieces come from [Dots Engine](https://dotsengine.dev), MIT with the Commons Clause: free to use and give away, not to sell.

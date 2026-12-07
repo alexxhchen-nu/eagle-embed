@@ -34,7 +34,7 @@
 🧠 模型由你选：**Gemini Embedding 2**（默认）或 **Jina**，用你自己的 API 密钥，也可以换成你自己的网关地址。在插件的"设置"里或配置文件里都能切换。
 
 <a id="install"></a>
-## <img src="assets/readme/icons/kubai/settings.svg" height="28" alt=""> 📦 安装
+## <img src="assets/readme/icons/kubai/settings.svg" height="28" alt=""> 安装
 
 你需要：Windows、正在运行的 Eagle 4、[uv](https://docs.astral.sh/uv/)，以及一个 [Google AI Studio](https://aistudio.google.com/apikey) 或 [Jina](https://jina.ai/embeddings/) 的 API 密钥。
 
@@ -84,7 +84,7 @@ uv run --script eagle_embed.py search "复古手绘海报" -k 20
 uv run --script eagle_embed.py like <图片 id 或名称的一部分>
 ```
 
-## <img src="assets/readme/icons/dots/database.svg" height="28" alt=""> ⚙️ 工作原理
+## <img src="assets/readme/icons/dots/database.svg" height="28" alt=""> 工作原理
 
 <p align="center">
   <img src="assets/readme/how-it-works.zh.svg" alt="一次：Eagle 资料库把缩略图发给 Gemini 或 Jina，得到每张图的向量，存在你电脑上的 embeddings.db 里。每次搜索：本地的 serve 把你的描述转成向量，找出最近的向量，插件在 Eagle 中打开结果。" width="100%">
@@ -92,7 +92,7 @@ uv run --script eagle_embed.py like <图片 id 或名称的一部分>
 
 搜索是对所有已存向量做精确的点积计算。资料库这个规模下是瞬时完成的，所以没有任何近似索引需要调参。`serve` 的接口、设置和设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)。
 
-## <img src="assets/readme/icons/dots/model.svg" height="28" alt=""> 🧪 选择模型
+## <img src="assets/readme/icons/dots/model.svg" height="28" alt=""> 选择模型
 
 | | Gemini Embedding 2 | Jina |
 |---|---|---|
@@ -103,7 +103,7 @@ uv run --script eagle_embed.py like <图片 id 或名称的一部分>
 两种切换方式，都会写入 `~/.config/eagle-embed/config.toml`：编辑文件后在插件设置里点"从文件重新加载"；或者用"设置 > 嵌入模型"表单（服务商、模型、维度、接口地址、密钥变量名和密钥本身，带"测试"按钮）。一个数据库只存一种嵌入空间，所以换模型后要重新运行 `index`，在那之前搜索会提示没有索引。
 
 <a id="data"></a>
-## <img src="assets/readme/icons/dots/shield.svg" height="28" alt=""> 🛡️ 你的数据
+## <img src="assets/readme/icons/dots/shield.svg" height="28" alt=""> 你的数据
 
 - 📤 运行 `index` 时，每张图**只发送一次**，而且是**缩略图（长边 1024 像素）**，发给你选的嵌入服务商。**原图永远不会离开你的电脑。** 搜索时你输入的文字也会发给该服务商。
 - 💳 请使用 **Gemini 付费档密钥**。Google 免费档可能会用提交的内容改进其产品。
@@ -111,7 +111,7 @@ uv run --script eagle_embed.py like <图片 id 或名称的一部分>
 - 🔐 搜索服务只监听 `127.0.0.1`，拒绝任何其他地址。修改模型需要一个只存在于你电脑上的令牌。
 - 🙅 插件不收集任何数据，除了那个本地服务，也不向任何地方发送内容。
 
-## <img src="assets/readme/icons/dots/chip.svg" height="28" alt=""> 🛠️ 开发
+## <img src="assets/readme/icons/dots/chip.svg" height="28" alt=""> 开发
 
 ```powershell
 uv run pytest -q                                      # 核心：不需要网络，也不需要 Eagle
@@ -123,7 +123,7 @@ pwsh -NoProfile -File ops\package-release.ps1         # 构建两个发布文件
 
 Eagle 4.0 运行的是 Electron 22（Chromium 108），比你的浏览器旧。[AGENTS.md](AGENTS.md) 列出了它排除了哪些写法，以及玻璃界面是怎么保持稳定的；[docs/solutions](docs/solutions) 记录了已经付过学费的错误。
 
-## <img src="assets/readme/icons/dots/heart.svg" height="28" alt=""> 💙 致谢与引用
+## <img src="assets/readme/icons/dots/heart.svg" height="28" alt=""> 致谢与引用
 
 这个项目站在下面这些作品上。没有它们就不会是现在的样子，感谢每一位作者：
 
@@ -142,6 +142,6 @@ Eagle 4.0 运行的是 Electron 22（Chromium 108），比你的浏览器旧。[
 
 完整的许可证原文见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，随插件一起分发。
 
-## <img src="assets/readme/icons/kubai/check.svg" height="28" alt=""> 📄 许可证
+## <img src="assets/readme/icons/kubai/check.svg" height="28" alt=""> 许可证
 
 MIT，见 [LICENSE](LICENSE)。插件打包了第三方代码和字体，各自保留自己的许可证（见上表和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）。点阵部分来自 [Dots Engine](https://dotsengine.dev)，是 MIT 加 Commons Clause：可以免费使用和分发，但不能出售。
