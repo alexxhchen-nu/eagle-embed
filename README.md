@@ -69,8 +69,12 @@ pwsh -NoProfile -File ops\eagle-embed-serve-task.ps1    # starts it at every log
 
 **4. Add a front end**
 
-- **Eagle plugin**: `pwsh -NoProfile -File ops\install-eagle-plugin.ps1`, restart Eagle, open the plugin panel and choose *Semantic Search*. Needs Node and pnpm (the script builds it).
-- **Flow Launcher plugin**: `pwsh -NoProfile -File ops\install-flow-plugin.ps1`, then restart Flow Launcher. Needs Go.
+Download from [Releases](https://github.com/alexxhchen-nu/eagle-embed/releases/latest); no build tools needed:
+
+- **Eagle plugin**: drag `eagle-embed-search-*.eagleplugin` onto Eagle (or install it from the plugin panel), then open the plugin panel and choose *Embed Search*.
+- **Flow Launcher plugin**: unzip `eagle-embed-flow-plugin-*.zip` into `%APPDATA%\FlowLauncher\Plugins\EagleEmbedSearch`, then restart Flow Launcher. Type `es` and a description.
+
+Or build them from your clone: `pwsh -NoProfile -File ops\install-eagle-plugin.ps1` (needs Node and pnpm) and `pwsh -NoProfile -File ops\install-flow-plugin.ps1` (needs Go).
 
 Or use the command line directly:
 

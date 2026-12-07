@@ -17,7 +17,7 @@ First public release.
 - Tested end to end: Gemini Embedding 2 on a real library (924 images), search by text in four languages, search by example, the Eagle plugin in Eagle 4.0, the Flow Launcher plugin against the live service.
 - **Jina is implemented and unit-tested but has never run against the live Jina API.** Run `uv run --script eagle_embed.py check` before relying on it.
 - Windows only. Eagle 4.0 or newer.
-- Not yet submitted to the Eagle Plugin Center or the Flow Launcher plugin store.
+- Submitted to the Flow Launcher plugin store ([PR #833](https://github.com/Flow-Launcher/Flow.Launcher.PluginsManifest/pull/833), awaiting review). Not yet in the Eagle Plugin Center.
 
 ## Your data
 
