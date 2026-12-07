@@ -63,6 +63,7 @@ Run from the Eagle library watcher (`eagle-organize/scripts/watch.py`), which fi
 | `assets/ai-action/` | Eagle AI Action template |
 | `docs/DESIGN.md` | architecture, interfaces, delivery plan |
 | `docs/MIGRATION.md` | what moved here from `~/.agents/skills` and `~/bin`, and the cutover steps |
+| `AGENTS.md` | rules for agents and contributors: checks to run, Eagle plugin constraints, safety |
 | `docs/solutions/` | lessons from solved problems; read the one for the area you are changing before editing it (for the Eagle plugin UI: `ui-bugs/eagle-plugin-glisse-overrides-and-chromium-108.md`) |
 
 Install the agent skills from a clone: `npx skills add . -g -y` (listing them with `--list` was checked; installing from the private GitHub URL was not).
