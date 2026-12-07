@@ -8,3 +8,4 @@ __pycache__/
 secrets.env
 node_modules/
 window-state.json
+adapters/eagle-plugin/dist/

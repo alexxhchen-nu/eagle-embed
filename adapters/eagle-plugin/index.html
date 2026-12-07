@@ -4,39 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Semantic Search</title>
-    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header>
-        <form id="searchForm" role="search" autocomplete="off">
-            <input id="q" type="search" placeholder="Describe the image you want, in any language" aria-label="Search the library by description" spellcheck="false">
-            <button id="go" type="submit">Search</button>
-        </form>
-        <button id="gear" type="button" title="Service address" aria-label="Service address" aria-expanded="false">&#9881;</button>
-        <span id="dot" class="dot" title="Checking the search service"></span>
-    </header>
-
-    <section id="settings" hidden>
-        <label for="base">Search service address (this computer only)</label>
-        <div class="row">
-            <input id="base" type="text" spellcheck="false">
-            <button id="saveBase" type="button">Save</button>
-        </div>
-        <p id="settingsMsg" role="status"></p>
-    </section>
-
-    <div id="bar" hidden>
-        <button id="back" type="button" hidden>&larr; Back</button>
-        <span id="summary"></span>
-        <button id="selectAll" type="button" title="Select all these items in Eagle">Select all in Eagle</button>
-    </div>
-
-    <main>
-        <p id="message" role="status"></p>
-        <div id="grid" role="list"></div>
-    </main>
-
-    <script src="js/api.js"></script>
-    <script src="js/plugin.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

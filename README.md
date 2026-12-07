@@ -33,9 +33,9 @@ read from that environment variable or from `~/.config/mise/secrets.env` (defaul
 the config file. Never commit keys or the `.db` file. One database holds one embedding space: after changing the model or
 dimension, run `index` again.
 
-Tests: `uv run pytest -q` (core, no network, no Eagle) and `node --test adapters/eagle-plugin/test` (plugin logic).
+Tests: `uv run pytest -q` (core, no network, no Eagle) and `pnpm test` in `adapters/eagle-plugin` (builds the plugin, then checks its logic and that the build loads from `file://`).
 
-Eagle plugin: `pwsh -NoProfile -File ops\install-eagle-plugin.ps1`, restart Eagle, open the plugin panel and choose "Semantic Search".
+Eagle plugin (React + Vite; UI from Glisse glass, beUI, Dots Engine and Kubai icons): `pwsh -NoProfile -File ops\install-eagle-plugin.ps1` builds it and links `adapters/eagle-plugin/dist` into Eagle; restart Eagle, open the plugin panel and choose "Semantic Search". If scrolling feels slow, turn off "Glass bending" in the plugin's settings.
 
 Flow Launcher plugin (keyword `es`, e.g. `es 复古海报`, `es like taigu`): `pwsh -NoProfile -File ops\install-flow-plugin.ps1` (needs Go; runs its tests, builds the exe), then restart Flow Launcher.
 
