@@ -1,10 +1,12 @@
 /* Pure logic of the Semantic Search plugin: URLs, reply handling, ordering. No DOM, no `eagle` global,
  * so it runs unchanged under `node --test`. Loaded as a classic script (module scripts do not load from file://).
- * The contract it speaks is docs/DESIGN.md section 4 (the `serve` interface). */
+ * The contract it speaks is docs/DESIGN.md section 4 (the `serve` interface).
+ * Eagle plugin windows have Node's `module` defined, so the browser global is always set as well as module.exports. */
 (function (root, factory) {
-    if (typeof module === "object" && module.exports) module.exports = factory();
-    else root.SearchApi = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+    var api = factory();
+    if (typeof module === "object" && module.exports) module.exports = api;
+    if (root) root.SearchApi = api;
+})(typeof window !== "undefined" ? window : null, function () {
     "use strict";
 
     var DEFAULT_BASE = "http://127.0.0.1:8737";
