@@ -99,6 +99,35 @@ flowchart TB
   PLG -. "select item" .-> EAG
 ```
 
+### Repository layout and setups
+
+One repository, separate setups per front end. The core and each adapter share nothing except the HTTP contract of section 4.
+
+```
+eagle_embed.py, eagle_search/      core: Library, Embedder, Store, Indexer, Searcher, CLI   (built)
+skills/eagle-embed/                agent manual for the search tool                          (built)
+skills/eagle-organize/             copy of the tagging/renaming organizer + watcher          (copied, see docs/MIGRATION.md)
+ops/                               scheduled-task registration                               (copied)
+assets/ai-action/                  Eagle AI Action template                                  (copied)
+adapters/flow-launcher/            own plugin.json, main.py, Images/                         (planned)
+adapters/eagle-plugin/             own manifest.json, index.html, plugin.js                  (planned)
+docs/
+```
+
+| | Flow Launcher plugin | Eagle window plugin |
+|---|---|---|
+| Runtime | A subprocess Flow starts for each call; stdout is the reply | A persistent Electron window running JavaScript |
+| Manifest | `plugin.json` (`ID`, `ActionKeyword`, `Language`, `ExecuteFileName`) | `manifest.json` (`id`, `main.url`, size, `devTools`) |
+| Installed in | `%APPDATA%\FlowLauncher\Plugins\<folder>` (the `userdata` command opens it) | Eagle's plugin menu, created via Developer Options |
+| Talks to | `serve` over HTTP, standard library only | `serve` over HTTP with `fetch`; Eagle through `eagle.item` |
+| Opens a result with | `eagle://item/<id>` | `eagle.item.select([id])` |
+| Own install script | `ops/install-flow-plugin.ps1` (planned) | `ops/install-eagle-plugin.ps1` (planned) |
+
+They are separate setups because every row differs, and a change to one cannot break the other.
+They stay in one repository so the contract and the core change together. If the Flow plugin is ever
+submitted to Flow's Plugin Store, extract `adapters/flow-launcher/` into its own repository then
+(the store expects a plugin repository with a GitHub release zip).
+
 ## 4. The service interface (`serve`, planned)
 
 Read-only, JSON, bound to `127.0.0.1` only (not reachable from the network), no authentication
@@ -130,9 +159,13 @@ Source: `develop-python-plugins.md`, `plugin.json.md`, `json-rpc.md`, `AllowedLa
 | Dependencies must be bundled in a `lib/` folder (Flow aims for no manual `pip install`); compiled libraries risk version mismatch | The plugin uses only the standard library (`urllib`) plus `flowlauncher`; it must not import numpy, Pillow or `eagle_search` |
 | `Score` 0-100 orders results; with an action keyword it may stay 0. Flow boosts results the user picked before, matched by `Title` and `SubTitle` | Keep `Title` (item name) and `SubTitle` stable between queries |
 | `IcoPath` is a path relative to the plugin folder (docs example) | Result thumbnails need a local image path; `serve` would have to return one. Open question |
-| Publishing to Flow's store needs a GitHub release zip built by a workflow | Not needed for personal use: the plugin folder is installed locally |
+| Publishing to Flow's store needs a GitHub release zip built by a workflow, and a review | Not needed for personal use: the plugin folder is installed locally |
+| Flow calls `query` every time the user types; for executable plugins it starts the process per call, passes the JSON request as the first argument, reads the reply from stdout and the process exits. Output on stderr can be treated as an error | The plugin must start fast and print only JSON to stdout. This is why it calls the always-on `serve` and never `uv run eagle_embed.py` (which would start Python and load numpy on each keystroke) |
+| Local testing: run `userdata` in Flow, copy the plugin folder into `Plugins`, run Restart Flow Launcher. Python and JS plugins can then be edited in place. Two folders with one `ID`: only the highest `Version` loads; equal versions load neither | Keep one folder per plugin `ID` |
 
-Not yet verified, to check before slice 3: whether Flow starts a fresh Python process per query (which makes the thin-client rule mandatory), what `PythonV2` changes, how Flow debounces keystrokes, and where a locally built plugin folder must be placed.
+Checked on this machine (2026-12-07): Flow Launcher 2.1.4 is installed and is the latest release; its `Plugins` folder (`%APPDATA%\FlowLauncher\Plugins`) is empty; `PythonExecutablePath` is empty, so Flow would download its own embedded Python for a Python plugin. Machine rules say mise owns every runtime, so before a Python plugin is installed either set `PythonExecutablePath` to the mise Python or build an Executable plugin.
+
+Not yet verified, to check before slice 3: whether a Python plugin is also started per call (the docs state it for executable plugins and describe Python as a JSON-RPC subprocess); what `PythonV2` and `ExecutableV2` change (the docs list the names only); whether `Flow.Launcher.OpenUrl` or `ShellRun` opens an `eagle://` link; how much time a Python start costs per keystroke; whether Flow debounces typing.
 
 ## 5. Flows
 

@@ -31,3 +31,16 @@ Never commit keys or the `.db` file.
 
 Run from the Eagle library watcher (`eagle-organize/scripts/watch.py`), which fires on new items
 (Windows directory-change notifications, no polling).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `eagle_embed.py`, `eagle_search/` | the search tool (launcher and package) |
+| `skills/` | agent skills: `eagle-embed` (search) and `eagle-organize` (tagging and renaming, copied from `~/.agents/skills`) |
+| `ops/` | scheduled-task registration |
+| `assets/ai-action/` | Eagle AI Action template |
+| `docs/DESIGN.md` | architecture, interfaces, delivery plan |
+| `docs/MIGRATION.md` | what moved here from `~/.agents/skills` and `~/bin`, and the cutover steps |
+
+Install the agent skills from a clone: `npx skills add . -g -y` (listing them with `--list` was checked; installing from the private GitHub URL was not).
