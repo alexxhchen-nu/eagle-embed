@@ -38,8 +38,8 @@
     "selectAll": "在 Eagle 中全选",
     "similarTo": "与“{name}”相似",
     "query": "“{q}”",
-    "deselectAll": "取消全选",
-    "selectedCount": "已选 {n}"
+    "selectedCount": "已选 {n}",
+    "clearSelection": "取消选择"
   },
   "card": {
     "select": "在 Eagle 中选中 {name}",

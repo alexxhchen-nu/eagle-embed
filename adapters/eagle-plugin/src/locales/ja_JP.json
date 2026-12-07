@@ -38,8 +38,8 @@
     "selectAll": "Eagle ですべて選択",
     "similarTo": "「{name}」に似た画像",
     "query": "「{q}」",
-    "deselectAll": "すべて選択解除",
-    "selectedCount": "{n} 件選択中"
+    "selectedCount": "{n} 件選択中",
+    "clearSelection": "選択を解除"
   },
   "card": {
     "select": "Eagle で {name} を選択",

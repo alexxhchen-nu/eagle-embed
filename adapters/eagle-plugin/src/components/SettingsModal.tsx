@@ -48,7 +48,7 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
                             <div className="text-sm">{t("settings.service")}</div>
                             <div className="setting-hint truncate text-xs" title={health.detail}>{health.detail}</div>
                         </div>
-                        <RefreshButton onRefresh={onCheck} labels={{ refresh: t("settings.check"), refreshing: t("settings.checking"), updated: t("settings.checked") }} />
+                        <RefreshButton className="check-btn" onRefresh={onCheck} labels={{ refresh: t("settings.check"), refreshing: t("settings.checking"), updated: t("settings.checked") }} />
                     </section>
 
                     <section className="flex items-center justify-between gap-3">

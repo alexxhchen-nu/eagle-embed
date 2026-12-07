@@ -32,11 +32,11 @@ export default function App() {
     const results = s.view.kind === "results" ? s.view : null;
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape" && s.selected.length && !settings) { e.preventDefault(); void s.clearSelection(); }
+            if (e.key === "Escape" && !settings) { e.preventDefault(); void s.clearSelection(); }
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [s.selected.length, s.clearSelection, settings]);
+    }, [s.clearSelection, settings]);
 
     const allSelected = results !== null && results.hits.length > 0 && results.hits.every((h) => s.selected.includes(h.id));
     const clear = () => { setQ(""); live.cancel(); focusSearch(); };
@@ -54,15 +54,21 @@ export default function App() {
                                     <span className="meta-text min-w-0 flex-1 truncate text-xs" title={results.title}>
                                         {results.title}{s.selected.length > 0 && <b className="selected-count"> · {t("results.selectedCount", { n: s.selected.length })}</b>}
                                     </span>
+                                    {/* Always enabled: Eagle may hold a selection the plugin did not make (you clicked in the library). */}
+                                    <Button size="sm" icon={icon("close")} aria-label={t("results.clearSelection")} onClick={() => void s.clearSelection()}>
+                                        <span className="max-sm:hidden">{t("results.clearSelection")}</span>
+                                    </Button>
                                     <Button
                                         size="sm"
                                         icon={icon("select-all")}
-                                        onClick={() => void (allSelected ? s.clearSelection() : s.select(results.hits.map((h) => h.id)))}
+                                        aria-label={t("results.selectAll")}
+                                        disabled={allSelected}
+                                        onClick={() => void s.select(results.hits.map((h) => h.id))}
                                     >
-                                        <span className="max-sm:hidden">{t(allSelected ? "results.deselectAll" : "results.selectAll")}</span>
+                                        <span className="max-sm:hidden">{t("results.selectAll")}</span>
                                     </Button>
                                 </div>
-                                <div role="list" className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-2.5">
+                                <div role="list" className="result-grid">
                                     {results.hits.map((hit, i) => (
                                         <ResultCard
                                             key={hit.id}

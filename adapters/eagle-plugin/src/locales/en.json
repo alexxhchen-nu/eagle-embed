@@ -38,8 +38,8 @@
     "selectAll": "Select all in Eagle",
     "similarTo": "Similar to “{name}”",
     "query": "“{q}”",
-    "deselectAll": "Deselect all",
-    "selectedCount": "{n} selected"
+    "selectedCount": "{n} selected",
+    "clearSelection": "Clear selection"
   },
   "card": {
     "select": "Select {name} in Eagle",

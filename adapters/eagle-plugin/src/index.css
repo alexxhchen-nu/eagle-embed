@@ -75,3 +75,16 @@ dialog.lg-modal .setting-hint { color: color-mix(in oklab, var(--foreground) 70%
 
 /* Scrollbar that follows the theme instead of the white system one. */
 .lg-scroll-view { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 35%, transparent) transparent; }
+
+/* The grid always holds a whole number of rows: 24 results divide into 2, 3, 4 or 6 columns, so no ragged last row. */
+.result-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 480px) { .result-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 700px) { .result-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .result-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* Settings controls in the accent colour instead of white. The knob is warm amber when on, cool grey when off: it never blends into the track. */
+.lg-thumb-face { background: #c4ccdc !important; }
+.lg-switch[aria-checked="true"] .lg-thumb-face { background: #ffd666 !important; }
+.check-btn { color: var(--accent-ring) !important; border-color: color-mix(in oklab, var(--accent-ring) 55%, transparent) !important; background: color-mix(in oklab, var(--accent-ring) 14%, transparent) !important; }
+.check-btn:hover { background: color-mix(in oklab, var(--accent-ring) 24%, transparent) !important; }
+:root:not(.dark) .check-btn { color: #1d4ed8 !important; }
