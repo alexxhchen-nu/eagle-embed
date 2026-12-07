@@ -26,7 +26,7 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
     return (
         <Modal open={open} onOpenChange={onOpenChange} title={t("settings.title")} size="sm">
             <Modal.Body>
-                <div className="settings-stack">
+                <div className="settings-stack settings-scroll">
                     <section className="set-section">
                         <label htmlFor="serve-base" className="set-title">
                             {t("settings.addressLabel")}
