@@ -27,3 +27,11 @@ Read the matching note in `docs/solutions/` first. For the Eagle plugin UI that 
 - API keys never go in `config.toml`, in code, in a response or in a log. They live in the environment or in `~/.config/mise/secrets.env`.
 - `serve` listens on loopback only. The `/config` routes need the token in `~/.config/eagle-embed/serve.token` and a loopback `Host` header. Do not loosen either.
 - Never commit `*.db`, `secrets.env`, `serve.token` or `window-state.json`.
+
+## Releasing
+
+- The repository is public. `pwsh -NoProfile -File ops\package-release.ps1` runs the tests, builds `release/` (the `.eagleplugin`, the Flow plugin zip, `SHA256SUMS.txt`) and fails if a package holds a secret, cache, `window-state.json` or `devTools: true`. Bump the version in `public/manifest.json` and `adapters/flow-launcher/plugin.json` together; the script refuses to build when they differ.
+- Eagle's Plugin Center review reads `docs/store-listing.md` (limits are checked by hand against Eagle's criteria: name 30 characters, description 200 in English and 100 in Chinese or Japanese) and the covers in `docs/assets/store/`. Submission itself is manual, on Eagle's community site, with the `.eagleplugin` from `release/`.
+- Dots Engine (`src/components/ui/`) is MIT with the Commons Clause: it ships free inside this plugin and must never be sold, alone or in a kit. `THIRD_PARTY_NOTICES.md` and `LICENSE` are copied into `dist/` by `vite.config.ts`; `test/build.test.ts` fails if they are missing.
+- The personal organizer (`skills/eagle-organize/`, `assets/ai-action/`, `docs/MIGRATION.md`, `ops/eagle-organize-task.ps1`) stays on this disk and is ignored by git on purpose: it depends on a private account and a local gateway. Do not add it back. Its scheduled tasks and the `~/.agents/skills/eagle-organize` junction still point at those folders.
+- Screenshots and covers come from `ops/chromium108-check/shots.js` with generated demo images, never from a real library.
