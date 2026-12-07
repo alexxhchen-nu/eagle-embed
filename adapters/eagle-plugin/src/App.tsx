@@ -33,7 +33,8 @@ export default function App() {
         <div ref={root} className="relative h-screen overflow-hidden">
             <div aria-hidden="true" data-glisse-backdrop="" className="aurora absolute inset-0" />
 
-            <ScrollArea bar={BAR} className="absolute inset-0">
+            <div className="absolute inset-0">
+            <ScrollArea bar={BAR} style={{ height: "100%" }}>
                 <div className="px-4 pb-6">
                     {results ? (
                         <>
@@ -67,6 +68,7 @@ export default function App() {
                     )}
                 </div>
             </ScrollArea>
+            </div>
 
             <div className="absolute inset-x-0 top-0 z-10 p-3">
                 <Toolbar

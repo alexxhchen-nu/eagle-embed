@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./theme.css";
+@import "@fontsource/cal-sans/latin-400.css";
 
 :root {
     --accent-ring: #2f6df6;
@@ -15,7 +16,7 @@ html, body, #root { height: 100%; margin: 0; }
 body {
     background: var(--background);
     color: var(--foreground);
-    font: 14px/1.45 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    font: 14px/1.45 "Cal Sans", -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -32,3 +33,8 @@ body {
 .lg-toolbar-slot:has(> .search-form) { flex: 1 1 auto; min-width: 0; }
 .search-form { width: 100%; }
 .search-form .lg-input { max-width: none; width: 100%; }
+
+/* The scroll view must be bounded by the window, or it grows with its content and never scrolls. */
+.lg-scroll-area, .lg-scroll-view { height: 100%; }
+
+button, input, dialog { font-family: inherit; }

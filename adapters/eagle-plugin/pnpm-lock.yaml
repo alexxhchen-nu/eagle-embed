@@ -11,6 +11,9 @@ importers:
       '@floating-ui/dom':
         specifier: ^1.8.0
         version: 1.8.0
+      '@fontsource/cal-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@ui-sdk/core':
         specifier: 0.1.0-beta.23
         version: 0.1.0-beta.23
@@ -77,6 +80,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource/cal-sans@5.3.1':
+    resolution: {integrity: sha512-eJQH45M9vbROIp5PhByo4N6WBQDmmTYfPQZNUTv+W5C5HbShM4BT+nUkld1wiyt3NRiUe4xKemG0WBImh+4ZYg==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -740,6 +746,8 @@ snapshots:
       '@floating-ui/utils': 0.2.12
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource/cal-sans@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
