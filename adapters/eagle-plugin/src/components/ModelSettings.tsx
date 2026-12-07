@@ -26,9 +26,9 @@ export function ModelSettings({ open, base, onChanged }: Props) {
     ];
 
     return (
-        <section className="model-section flex flex-col gap-3" aria-labelledby="model-heading">
+        <section className="model-section set-section" aria-labelledby="model-heading">
             <div className="flex items-center justify-between gap-3">
-                <div id="model-heading" className="text-sm">{t("model.title")}</div>
+                <div id="model-heading" className="set-title">{t("model.title")}</div>
                 <SegmentedControl
                     size="sm"
                     aria-label={t("model.mode")}

@@ -12,7 +12,7 @@ const BAD = "var(--danger)";
 /** What fills the window when there are no results: the invitation, the wait, or the reason nothing came back. */
 export function StateView({ view }: { view: Exclude<View, { kind: "results" }> }) {
     return (
-        <div className="flex min-h-[55vh] flex-col items-center justify-center gap-5 px-6 text-center">
+        <div className="state-view">
             {view.kind === "idle" && (
                 <>
                     <SparkleCircle size={88} color={ACCENT} aria-label={t("manifest.app.name")} />

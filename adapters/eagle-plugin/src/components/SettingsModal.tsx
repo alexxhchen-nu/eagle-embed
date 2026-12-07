@@ -25,9 +25,9 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
     return (
         <Modal open={open} onOpenChange={onOpenChange} title={t("settings.title")} size="sm">
             <Modal.Body>
-                <div className="flex flex-col gap-5 p-1">
-                    <section className="flex flex-col gap-2">
-                        <label htmlFor="serve-base" className="text-xs text-muted-foreground">
+                <div className="settings-stack">
+                    <section className="set-section">
+                        <label htmlFor="serve-base" className="set-title">
                             {t("settings.addressLabel")}
                         </label>
                         <div className="flex gap-2">
@@ -41,12 +41,12 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
                             />
                             <Button variant="filled" onClick={save}>{t("settings.save")}</Button>
                         </div>
-                        <p role="status" className="min-h-4 text-xs text-muted-foreground">{msg}</p>
+                        {msg && <p role="status" className="setting-hint text-xs">{msg}</p>}
                     </section>
 
-                    <section className="flex items-center justify-between gap-3">
+                    <section className="set-section set-row">
                         <div className="min-w-0">
-                            <div className="text-sm">{t("settings.service")}</div>
+                            <div className="set-title">{t("settings.service")}</div>
                             <div className="setting-hint truncate text-xs" title={health.detail}>{health.detail}</div>
                         </div>
                         <RefreshButton className="check-btn" onRefresh={onCheck} labels={{ refresh: t("settings.check"), refreshing: t("settings.checking"), updated: t("settings.checked") }} />
@@ -54,9 +54,9 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
 
                     <ModelSettings open={open} base={base} onChanged={onCheck} />
 
-                    <section className="flex items-center justify-between gap-3">
+                    <section className="set-section set-row">
                         <div>
-                            <div className="text-sm">{t("settings.glassTitle")}</div>
+                            <div className="set-title">{t("settings.glassTitle")}</div>
                             <div className="setting-hint text-xs">{t("settings.glassHint")}</div>
                         </div>
                         <div className="flex items-center gap-2">
