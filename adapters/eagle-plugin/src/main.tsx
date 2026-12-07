@@ -29,6 +29,8 @@ applyGlassBend(loadGlassBend());
 if (typeof eagle !== "undefined") {
     eagle.onPluginCreate(() => {
         applyLocale(eagle!.app?.locale ?? navigator.language);
+        // Eagle restores the size you last left the window at, which overrides manifest.json (window-state.json). Open at the designed size.
+        void eagle!.window.setSize(920, 620).catch(() => {});
         try { applyTheme(eagle!.app?.theme); } catch { applyTheme("auto"); }
         mount();
     });

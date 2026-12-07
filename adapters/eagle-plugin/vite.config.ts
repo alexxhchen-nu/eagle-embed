@@ -39,7 +39,8 @@ export default defineConfig({
     resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
     worker: { format: "iife" },
     build: {
-        target: "chrome120",
+        target: "chrome108", // Eagle 4.0 = Electron 22 = Chromium 108
+        cssTarget: "chrome108",
         outDir: "dist",
         emptyOutDir: true,
         modulePreload: false,

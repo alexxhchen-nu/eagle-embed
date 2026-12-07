@@ -14,6 +14,7 @@ interface EagleApi {
         select(ids: string[]): Promise<unknown>;
         getByIds(ids: string[]): Promise<EagleItemRef[]>;
     };
+    window: { setSize(width: number, height: number): Promise<unknown> };
     log: Record<"info" | "warn" | "error" | "debug", (message: string) => void>;
 }
 

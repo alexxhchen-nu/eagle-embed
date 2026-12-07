@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, ScrollArea, SearchField } from "glisse";
 import { debounce } from "@/lib/api";
 import { t } from "@/lib/translate";
+import { useCalmGlassWhileScrolling } from "@/lib/useCalmGlass";
 import { useSearch } from "@/lib/useSearch";
 import { icon } from "@/components/icons";
 import { ResultCard } from "@/components/ResultCard";
@@ -17,6 +18,7 @@ export default function App() {
     const [q, setQ] = useState("");
     const [settings, setSettings] = useState(false);
     const root = useRef<HTMLDivElement>(null);
+    useCalmGlassWhileScrolling(root);
 
     const live = useMemo(() => debounce((text: string) => void s.search(text), 450), [s.search]);
     useEffect(() => () => live.cancel(), [live]);
@@ -52,7 +54,7 @@ export default function App() {
                             <>
                                 <div className="mb-2 flex items-center gap-2">
                                     <span className="meta-text min-w-0 flex-1 truncate text-xs" title={results.title}>
-                                        {results.title}{s.selected.length > 0 && <b className="selected-count"> · {t("results.selectedCount", { n: s.selected.length })}</b>}
+                                        {results.title}{s.selected.length > 0 && <b className="selected-count">{t("results.selectedCount", { n: s.selected.length })}</b>}
                                     </span>
                                     {/* Always enabled: Eagle may hold a selection the plugin did not make (you clicked in the library). */}
                                     <Button size="sm" icon={icon("close")} aria-label={t("results.clearSelection")} onClick={() => void s.clearSelection()}>

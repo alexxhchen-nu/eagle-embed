@@ -2,20 +2,20 @@
 
 :root {
     /* Base palette */
-    --background: oklch(99% 0 0);
-    --foreground: oklch(15% 0 0);
-    --card: oklch(97% 0 0);
-    --muted-foreground: oklch(50% 0 0);
-    --border: oklch(15% 0 0 / 0.06);
+    --background: #fcfcfc;
+    --foreground: #0b0b0b;
+    --card: #f5f5f5;
+    --muted-foreground: #636363;
+    --border: rgba(11, 11, 11, 0.06);
     /* beUI extensions */
-    --border-strong: oklch(15% 0 0 / 0.12);
-    --accent-fg: oklch(15% 0 0);
-    --neon: oklch(80% 0.22 145);
-    --danger: oklch(62% 0.22 25);
-    --success: oklch(70% 0.18 155);
-    --warning: oklch(78% 0.18 75);
-    --glass-bg: oklch(99% 0 0 / 0.55);
-    --glass-border: oklch(15% 0 0 / 0.08);
+    --border-strong: rgba(11, 11, 11, 0.12);
+    --accent-fg: #0b0b0b;
+    --neon: #45e059;
+    --danger: #ee343b;
+    --success: #00be6a;
+    --warning: #f9a300;
+    --glass-bg: rgba(252, 252, 252, 0.55);
+    --glass-border: rgba(11, 11, 11, 0.08);
     --glass-strong-bg: rgb(255 255 255 / 0.7);
     --glass-thin-bg: rgb(255 255 255 / 0.45);
     /* shadcn semantic tokens */
@@ -27,7 +27,7 @@
     --secondary: var(--card);
     --secondary-foreground: var(--foreground);
     --muted: var(--card);
-    --accent: oklch(72% 0.18 195);
+    --accent: #00c5c7;
     --accent-foreground: var(--accent-fg);
     --destructive: var(--danger);
     --input: var(--border);
@@ -36,12 +36,12 @@
 
 .dark {
     --background: #151515;
-    --foreground: oklch(96% 0 0);
+    --foreground: #f2f2f2;
     --card: #1c1c1c;
-    --muted-foreground: oklch(62% 0 0);
+    --muted-foreground: #868686;
     --border: rgb(255 255 255 / 0.05);
     --border-strong: rgb(255 255 255 / 0.1);
-    --accent: oklch(80% 0.18 195);
+    --accent: #00dfe1;
     --accent-fg: #151515;
     --primary: #f5f5f5;
     --primary-foreground: #151515;

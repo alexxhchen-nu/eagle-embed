@@ -23,7 +23,7 @@ export function ResultCard({ hit, index, selected, onPick, onSimilar }: Props) {
             data-selected={selected || undefined}
             className={cn(
                 "card group relative overflow-hidden rounded-2xl border-2 bg-card transition-colors",
-                selected ? "border-(--accent-ring)" : "border-transparent hover:border-(--accent-ring)/60",
+                selected ? "border-(--accent-ring)" : "border-transparent",
             )}
         >
             <button
