@@ -65,6 +65,16 @@ app.whenReady().then(async () => {
     app.exit(0);
     return;
   }
+  // README boards: the same search in Chinese, so the Chinese README shows the Chinese window.
+  const zhSearch = async (win, ev) => {
+    await ev(`document.querySelector("input").focus()`);
+    win.webContents.insertText("柔和的粉彩渐变海报");
+    await sleep(200);
+    for (const type of ["keyDown", "keyUp"]) win.webContents.sendInputEvent({ type, keyCode: "Enter" });
+    await sleep(3200);
+  };
+  await shoot("DARK", "zh_CN", zhSearch, "screenshot-search-dark-zh.png");
+  await shoot("LIGHT", "zh_CN", zhSearch, "screenshot-search-light-zh.png");
   await shoot("DARK", "en", search, "screenshot-search-dark.png");
   await shoot("LIGHT", "en", search, "screenshot-search-light.png");
   await shoot("DARK", "en", settings, "screenshot-settings.png");

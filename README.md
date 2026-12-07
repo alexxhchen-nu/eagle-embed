@@ -1,122 +1,145 @@
 <p align="center">
-  <img src="assets/readme/hero.png" alt="eagle-embed: describe the image you mean and find it in your Eagle library. A fan of poster cards with a dot-matrix magnifier." width="100%">
+  <img src="assets/readme/hero.zh.png" alt="eagle-embed：说出你想要的画面，在 Eagle 资料库里直接找到它。一叠海报卡片上方有一个点阵放大镜。" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/alexxhchen-nu/eagle-embed/releases/latest"><b>Download</b></a> &nbsp;·&nbsp;
-  <a href="#install">Install</a> &nbsp;·&nbsp;
-  <a href="#your-data">Your data</a> &nbsp;·&nbsp;
-  <a href="docs/DESIGN.md">Design</a> &nbsp;·&nbsp;
+  <b>简体中文</b> &nbsp;·&nbsp; <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/alexxhchen-nu/eagle-embed/releases/latest"><img src="assets/readme/icons/dots/download.svg" height="18" alt=""> <b>下载</b></a> &nbsp;·&nbsp;
+  <a href="#-安装"><img src="assets/readme/icons/kubai/settings.svg" height="18" alt=""> 安装</a> &nbsp;·&nbsp;
+  <a href="#-你的数据"><img src="assets/readme/icons/dots/shield.svg" height="18" alt=""> 你的数据</a> &nbsp;·&nbsp;
+  <a href="docs/DESIGN.md"><img src="assets/readme/icons/dots/doc.svg" height="18" alt=""> 设计文档</a> &nbsp;·&nbsp;
   <a href="LICENSE">MIT</a>
 </p>
 
-**Type what you remember, not what you named it.** eagle-embed searches your [Eagle](https://eagle.cool) library by what the images look like: "retro hand-drawn poster", "复古手绘海报", "レトロなポスター", or an image you already have and want more of. Click a result and Eagle selects it.
+**🔎 记得什么就搜什么，不用记得它叫什么。** eagle-embed 按图片"长什么样"来搜你的 [Eagle](https://eagle.cool) 资料库：输入"复古手绘海报"、"retro hand-drawn poster"、"レトロなポスター"，或者给一张你已有的图，找更多像它的。点一下结果，Eagle 就会选中它。
 
-It only reads. Nothing in your library is changed, renamed or moved.
+🔒 它只读取，**不会修改、重命名或移动**资料库里的任何东西。
 
 <p align="center">
-  <img src="assets/readme/showcase.png" alt="The search window inside Eagle, dark and light theme: a search box, a similarity-scored grid of results, and buttons to clear the selection or select all in Eagle." width="100%">
+  <img src="assets/readme/showcase.zh.png" alt="Eagle 里的搜索窗口，深色和浅色两种主题：搜索框、带相似度的结果网格，以及“取消选择”和“在 Eagle 中全选”按钮。" width="100%">
 </p>
-<p align="center"><sub>The real plugin window in Eagle's own Chromium. Images are generated demo art, not a library.</sub></p>
+<p align="center"><sub>🖼️ 这是在 Eagle 自己的 Chromium 里截的真实插件窗口。图片是生成的演示图，不是任何人的资料库。</sub></p>
 
-## Three ways in
+## <img src="assets/readme/icons/kubai/image.svg" height="28" alt=""> 三种用法
 
-| Where | What you get |
+| 在哪用 | 你能得到什么 |
 |---|---|
-| **Inside Eagle** | A search window in the plugin panel. Follows Eagle's light and dark theme, and speaks English, 简体中文, 繁體中文 and 日本語. "Similar" finds more like the selected image. |
-| **Anywhere on Windows** | In Flow Launcher, type `es retro poster`. Enter opens the image in Eagle. |
-| **From a terminal or an agent** | `index`, `search`, `like`, `stats`, `check`, `serve`: the same engine behind both plugins. `skills/eagle-embed` is a manual for a coding agent. |
+| 🦅 **Eagle 里面** | 插件面板里的搜索窗口。跟随 Eagle 的浅色和深色主题，支持 English、简体中文、繁體中文、日本語。选中一张图点"相似"，就能找更多像它的。 |
+| ⚡ **Windows 任意位置** | 在 Flow Launcher 里输入 `es 复古海报`，回车就在 Eagle 里打开。 |
+| 🤖 **终端或 AI 助手** | `index`、`search`、`like`、`stats`、`check`、`serve`：两个插件背后是同一个引擎。`skills/eagle-embed` 是给编程助手看的操作手册。 |
 
-You pick the model, **Gemini Embedding 2** (default) or **Jina**, with your own API key and, if you like, your own gateway URL. Switch it in the plugin's Settings or in a config file.
+🧠 模型由你选：**Gemini Embedding 2**（默认）或 **Jina**，用你自己的 API 密钥，也可以换成你自己的网关地址。在插件的"设置"里或配置文件里都能切换。
 
-## Install
+## <img src="assets/readme/icons/kubai/settings.svg" height="28" alt=""> 📦 安装
 
-You need Windows, Eagle 4 (running), [uv](https://docs.astral.sh/uv/), and an API key from [Google AI Studio](https://aistudio.google.com/apikey) or [Jina](https://jina.ai/embeddings/).
+你需要：Windows、正在运行的 Eagle 4、[uv](https://docs.astral.sh/uv/)，以及一个 [Google AI Studio](https://aistudio.google.com/apikey) 或 [Jina](https://jina.ai/embeddings/) 的 API 密钥。
 
-**1. Get the code and your key**
+**1️⃣ 拿到代码和密钥**
 
 ```powershell
 git clone https://github.com/alexxhchen-nu/eagle-embed
 cd eagle-embed
-mkdir $HOME\.config\eagle-embed -Force; copy config.example.toml $HOME\.config\eagle-embed\config.toml   # optional: every value has a default
+mkdir $HOME\.config\eagle-embed -Force; copy config.example.toml $HOME\.config\eagle-embed\config.toml   # 可选：每一项都有默认值
 ```
 
-Put the key in an environment variable, or as a line in `~/.config/mise/secrets.env`. It is never written to the config file.
+把密钥放进环境变量，或写成 `~/.config/mise/secrets.env` 里的一行。密钥**永远不会**写进配置文件。
 
 ```
-GEMINI_API_KEY=your-key
+GEMINI_API_KEY=你的密钥
 ```
 
 ```powershell
-uv run --script eagle_embed.py check     # three tiny test embeddings; proves the key works
+uv run --script eagle_embed.py check     # 做三次很小的测试嵌入，证明密钥可用
 ```
 
-**2. Index your library, once**
+**2️⃣ 给资料库建一次索引**
 
 ```powershell
 uv run --script eagle_embed.py index
 ```
 
-About a cent for a hundred images. Run it again after you add images: it skips everything already done.
+大约一百张图花一分钱。以后新增图片后再跑一次，已经做过的会被跳过。
 
-**3. Start the search service** (the plugins talk to it; it listens on your PC only)
-
-```powershell
-pwsh -NoProfile -File ops\eagle-embed-serve-task.ps1    # starts it at every logon
-```
-
-**4. Add a front end**, from [Releases](https://github.com/alexxhchen-nu/eagle-embed/releases/latest) (no build tools needed):
-
-- **Eagle plugin**: drag `eagle-embed-search-*.eagleplugin` onto Eagle, then open the plugin panel and choose *Embed Search*.
-- **Flow Launcher plugin**: unzip `eagle-embed-flow-plugin-*.zip` into `%APPDATA%\FlowLauncher\Plugins\EagleEmbedSearch` and restart Flow Launcher. Type `es` and a description.
-
-Building from source instead: `ops\install-eagle-plugin.ps1` (needs Node and pnpm) and `ops\install-flow-plugin.ps1` (needs Go).
-
-Or skip the plugins and search from the terminal:
+**3️⃣ 启动搜索服务**（两个插件都通过它工作，它只监听你自己的电脑）
 
 ```powershell
-uv run --script eagle_embed.py search "retro hand-drawn poster" -k 20
-uv run --script eagle_embed.py like <item id or part of a name>
+pwsh -NoProfile -File ops\eagle-embed-serve-task.ps1    # 每次登录自动启动
 ```
 
-## How it works
+**4️⃣ 装一个前端**，从 [Releases](https://github.com/alexxhchen-nu/eagle-embed/releases/latest) 下载，不需要任何构建工具：
+
+- 🦅 **Eagle 插件**：把 `eagle-embed-search-*.eagleplugin` 拖到 Eagle 上，再打开插件面板选择"向量搜图"。
+- ⚡ **Flow Launcher 插件**：把 `eagle-embed-flow-plugin-*.zip` 解压到 `%APPDATA%\FlowLauncher\Plugins\EagleEmbedSearch`，重启 Flow Launcher，输入 `es` 加描述。
+
+想从源码构建：`ops\install-eagle-plugin.ps1`（需要 Node 和 pnpm）和 `ops\install-flow-plugin.ps1`（需要 Go）。
+
+也可以不装插件，直接在终端里搜：
+
+```powershell
+uv run --script eagle_embed.py search "复古手绘海报" -k 20
+uv run --script eagle_embed.py like <图片 id 或名称的一部分>
+```
+
+## <img src="assets/readme/icons/dots/database.svg" height="28" alt=""> ⚙️ 工作原理
 
 <p align="center">
-  <img src="assets/readme/how-it-works.svg" alt="Once: your Eagle library sends thumbnails to Gemini or Jina, which return a vector per image that is stored in embeddings.db on your PC. Every search: your words are embedded by the local serve process, the nearest vectors are found, and the plugin opens the match in Eagle." width="100%">
+  <img src="assets/readme/how-it-works.zh.svg" alt="一次：Eagle 资料库把缩略图发给 Gemini 或 Jina，得到每张图的向量，存在你电脑上的 embeddings.db 里。每次搜索：本地的 serve 把你的描述转成向量，找出最近的向量，插件在 Eagle 中打开结果。" width="100%">
 </p>
 
-Search is an exact dot product over every stored vector. At library scale that is instant, so there is no approximate index to tune. The `serve` interface, settings and decisions are in [docs/DESIGN.md](docs/DESIGN.md).
+搜索是对所有已存向量做精确的点积计算。资料库这个规模下是瞬时完成的，所以没有任何近似索引需要调参。`serve` 的接口、设置和设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)。
 
-## Choose a model
+## <img src="assets/readme/icons/dots/model.svg" height="28" alt=""> 🧪 选择模型
 
 | | Gemini Embedding 2 | Jina |
 |---|---|---|
-| Default model | `gemini-embedding-2`, 1536 dimensions | `jina-embeddings-v4`, 1024 dimensions |
-| Key variable | `GEMINI_API_KEY` | `JINA_API_KEY` |
-| Status | Tested end to end | Adapter written and unit-tested; **not yet run against the live API**, so run `check` first |
+| 默认模型 | `gemini-embedding-2`，1536 维 | `jina-embeddings-v4`，1024 维 |
+| 密钥变量 | `GEMINI_API_KEY` | `JINA_API_KEY` |
+| 状态 | ✅ 已完整测试 | ⚠️ 适配器已写好并通过单元测试，**还没有在真实接口上跑过**，请先运行 `check` |
 
-Two ways to change it, both writing `~/.config/eagle-embed/config.toml`: edit the file and press **Reload from file** in the plugin's Settings, or use **Settings > Embedding model** (provider, model, dimension, base URL, key variable and the key itself, with a Test button). One database holds one embedding space, so after changing the model run `index` again; until then search says nothing is indexed.
+两种切换方式，都会写入 `~/.config/eagle-embed/config.toml`：编辑文件后在插件设置里点"从文件重新加载"；或者用"设置 > 嵌入模型"表单（服务商、模型、维度、接口地址、密钥变量名和密钥本身，带"测试"按钮）。一个数据库只存一种嵌入空间，所以换模型后要重新运行 `index`，在那之前搜索会提示没有索引。
 
-## Your data
+## <img src="assets/readme/icons/dots/shield.svg" height="28" alt=""> 🛡️ 你的数据
 
-- Each image is sent **once**, as a **thumbnail (longest side 1024 px)**, to the embedding provider you chose, when you run `index`. Originals never leave your PC. Your search text is sent when you search.
-- Use a **paid-tier Gemini key**. Google's free tier may use submitted content to improve its products.
-- Vectors live in one SQLite file on your PC (`~/.local/share/eagle-embed/embeddings.db`, about 8 KB per image). Delete it and you lose only the cost of indexing again.
-- The search service listens on `127.0.0.1` and refuses any other address. Changing the model needs a token that exists only on your PC.
-- The plugins collect nothing and send nothing anywhere except to that local service.
+- 📤 运行 `index` 时，每张图**只发送一次**，而且是**缩略图（长边 1024 像素）**，发给你选的嵌入服务商。**原图永远不会离开你的电脑。** 搜索时你输入的文字也会发给该服务商。
+- 💳 请使用 **Gemini 付费档密钥**。Google 免费档可能会用提交的内容改进其产品。
+- 💾 向量存在你电脑上的一个 SQLite 文件里（`~/.local/share/eagle-embed/embeddings.db`，每张图约 8 KB）。删掉它，你只损失重新建索引的那点费用。
+- 🔐 搜索服务只监听 `127.0.0.1`，拒绝任何其他地址。修改模型需要一个只存在于你电脑上的令牌。
+- 🙅 插件不收集任何数据，除了那个本地服务，也不向任何地方发送内容。
 
-## Develop
+## <img src="assets/readme/icons/dots/chip.svg" height="28" alt=""> 🛠️ 开发
 
 ```powershell
-uv run pytest -q                                      # core: no network, no Eagle needed
-cd adapters\eagle-plugin; pnpm test                   # builds the plugin, then runs its checks
+uv run pytest -q                                      # 核心：不需要网络，也不需要 Eagle
+cd adapters\eagle-plugin; pnpm test                   # 构建插件，再跑它的检查
 cd adapters\flow-launcher; go test ./...
-pwsh -NoProfile -File ops\chromium108-check\run.ps1   # lays the plugin out in Eagle's own Chromium 108
-pwsh -NoProfile -File ops\package-release.ps1         # builds the two release files
+pwsh -NoProfile -File ops\chromium108-check\run.ps1   # 在 Eagle 自己的 Chromium 108 里检查插件布局
+pwsh -NoProfile -File ops\package-release.ps1         # 构建两个发布文件
 ```
 
-Eagle 4.0 runs Electron 22 (Chromium 108), older than your browser. [AGENTS.md](AGENTS.md) lists what that rules out and how the glass UI is kept stable; [docs/solutions](docs/solutions) records mistakes already paid for.
+Eagle 4.0 运行的是 Electron 22（Chromium 108），比你的浏览器旧。[AGENTS.md](AGENTS.md) 列出了它排除了哪些写法，以及玻璃界面是怎么保持稳定的；[docs/solutions](docs/solutions) 记录了已经付过学费的错误。
 
-## License
+## <img src="assets/readme/icons/dots/heart.svg" height="28" alt=""> 💙 致谢与引用
 
-MIT, see [LICENSE](LICENSE). The plugin bundles third-party code and fonts under their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The dot-matrix pieces come from [Dots Engine](https://dotsengine.dev), MIT with the Commons Clause: free to use and give away, not to sell.
+这个项目站在下面这些作品上。没有它们就不会是现在的样子，感谢每一位作者：
+
+| 用在哪 | 作品 | 许可证 |
+|---|---|---|
+| 🔵 **点阵动画和这份文档的点阵图标** | [Dots Engine](https://dotsengine.dev)（Dobroslav Radosavljevič）：点阵引擎，插件里的搜索中（雷达）、出错（叉）、空状态（闪光）三种点阵动画都出自它。文档里的点阵图标是我们**按它的风格手绘**的，不是它引擎的输出 | MIT + Commons Clause（可免费使用和分发，**不可出售**） |
+| 🎨 **所有图标** | [Kubai Icons](https://github.com/kubai087/kubai-icons)（枯白 Kubai087 和贡献者）：插件里用的双色和线性图标，这份文档里的蓝色图标也是 | MIT |
+| 🪟 **玻璃界面** | [Glisse](https://github.com/0kzh/glisse)（Kelvin Zhang）：窗口、按钮、输入框、开关、分段控件的折射玻璃质感 | MIT |
+| ✨ **动效组件** | [beUI](https://beui.dev)（Saurabh Chauhan，[源码](https://github.com/starc007/ui-components)）：动画徽章、刷新按钮、文字变形、文字揭示、文字微光、提示气泡 | MIT |
+| 🧱 **组件底座** | [@ui-sdk/core 和 @ui-sdk/react](https://github.com/vercel-labs/ui)（Vercel Labs）：Dots Engine 依赖的原语 | Apache-2.0 |
+| 🔤 **字体** | [Cal Sans](https://github.com/calcom/font)（Cal.com，经由 [Fontsource](https://fontsource.org/fonts/cal-sans)） | SIL OFL 1.1 |
+| ⚛️ **运行时与基础库** | [React](https://react.dev)、[Motion](https://motion.dev)（所有动画）、[Lucide](https://lucide.dev)（动画徽章里的图标）、[Floating UI](https://floating-ui.com)（提示气泡的定位）、[clsx](https://github.com/lukeed/clsx)、[tailwind-merge](https://github.com/dcastil/tailwind-merge)；构建用 [Vite](https://vite.dev) 和 [Tailwind CSS](https://tailwindcss.com) | MIT / ISC |
+| 🧠 **嵌入模型** | [Google Gemini Embedding 2](https://ai.google.dev/gemini-api/docs/embeddings) 和 [Jina Embeddings](https://jina.ai/embeddings/)：把图片和文字变成向量 | 各服务商条款 |
+| 🖼️ **封面海报图** | 由 Google 的 Gemini 图像模型生成（提示词在 `assets/readme/source/hero-prompt.txt`）；README 里的截图用的都是生成的演示图 | 生成内容 |
+| 🧪 **测试环境** | [Electron](https://www.electronjs.org) 22.3.7：和 Eagle 4.0 同一版 Chromium 108，用来验证布局 | MIT |
+
+完整的许可证原文见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，随插件一起分发。
+
+## <img src="assets/readme/icons/kubai/check.svg" height="28" alt=""> 📄 许可证
+
+MIT，见 [LICENSE](LICENSE)。插件打包了第三方代码和字体，各自保留自己的许可证（见上表和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）。点阵部分来自 [Dots Engine](https://dotsengine.dev)，是 MIT 加 Commons Clause：可以免费使用和分发，但不能出售。
