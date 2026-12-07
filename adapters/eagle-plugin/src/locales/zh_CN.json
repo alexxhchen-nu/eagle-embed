@@ -1,23 +1,64 @@
 {
-  "manifest": { "app": { "name": "语义搜索" } },
-  "search": { "label": "按描述搜索素材库", "placeholder": "描述你想找的图片，任何语言都行", "clear": "清除" },
-  "idle": { "title": "描述你要找的画面", "hint": "支持任何语言，也可以在结果上点“找相似”。" },
-  "loading": { "label": "搜索中…" },
-  "status": {
-    "checking": "检查中", "ok": "已索引 {n}", "empty": "未索引", "down": "未连接",
-    "detail": "{model} @ {dim}，已索引 {n} 张图片", "eagleDown": "（无法连接 Eagle API）", "checkingDetail": "正在检查搜索服务"
+  "manifest": {
+    "app": {
+      "name": "语义搜索"
+    }
   },
-  "empty": { "nothing": "没有找到。", "gone": "匹配的图片已不在素材库中。请运行 `eagle_embed.py index` 刷新。" },
+  "search": {
+    "label": "按描述搜索素材库",
+    "placeholder": "描述你想找的图片，任何语言都行",
+    "clear": "清除"
+  },
+  "idle": {
+    "title": "描述你要找的画面",
+    "hint": "支持任何语言，也可以在结果上点“找相似”。"
+  },
+  "loading": {
+    "label": "搜索中…"
+  },
+  "status": {
+    "checking": "检查中",
+    "ok": "已索引 {n}",
+    "empty": "未索引",
+    "down": "未连接",
+    "detail": "{model} @ {dim}，已索引 {n} 张图片",
+    "eagleDown": "（无法连接 Eagle API）",
+    "checkingDetail": "正在检查搜索服务"
+  },
+  "empty": {
+    "nothing": "没有找到。",
+    "gone": "匹配的图片已不在素材库中。请运行 `eagle_embed.py index` 刷新。"
+  },
   "error": {
     "unreachable": "搜索服务没有在 {base} 运行。启动方式：uv run --script eagle_embed.py serve",
-    "badAddress": "请填写本机地址，例如 http://127.0.0.1:8737", "problem": "出错了"
+    "badAddress": "请填写本机地址，例如 http://127.0.0.1:8737",
+    "problem": "出错了"
   },
-  "results": { "selectAll": "在 Eagle 中全选", "similarTo": "与“{name}”相似", "query": "“{q}”" },
-  "card": { "select": "在 Eagle 中选中 {name}", "findMore": "找与 {name} 相似的", "similar": "相似度 {pct}" },
+  "results": {
+    "selectAll": "在 Eagle 中全选",
+    "similarTo": "与“{name}”相似",
+    "query": "“{q}”"
+  },
+  "card": {
+    "select": "在 Eagle 中选中 {name}",
+    "findMore": "找与 {name} 相似的",
+    "similar": "相似度 {pct}"
+  },
   "back": "返回上一次搜索",
   "settings": {
-    "title": "设置", "open": "设置", "addressLabel": "搜索服务地址（仅限本机）", "address": "搜索服务地址",
-    "save": "保存", "saved": "已保存。", "service": "服务", "check": "检查", "checking": "检查中", "checked": "已检查",
-    "glassTitle": "玻璃折射", "glassHint": "滚动卡顿时可关闭。磨砂和颜色保留。"
+    "title": "设置",
+    "open": "设置",
+    "addressLabel": "搜索服务地址（仅限本机）",
+    "address": "搜索服务地址",
+    "save": "保存",
+    "saved": "已保存。",
+    "service": "服务",
+    "check": "检查",
+    "checking": "检查中",
+    "checked": "已检查",
+    "glassTitle": "玻璃折射",
+    "glassHint": "滚动卡顿时可关闭。磨砂和颜色保留。",
+    "on": "开",
+    "off": "关"
   }
 }

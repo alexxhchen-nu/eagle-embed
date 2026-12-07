@@ -38,3 +38,28 @@ body {
 .lg-scroll-area, .lg-scroll-view { height: 100%; }
 
 button, input, dialog { font-family: inherit; }
+
+/* Off-screen cards are not laid out or painted until they scroll near: keeps scrolling smooth with hundreds of results. */
+.card { content-visibility: auto; contain-intrinsic-size: auto 210px; }
+
+.card-similar, .card-check {
+    position: absolute; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+}
+.card-similar {
+    right: 8px; padding: 0; border: 0; cursor: pointer; opacity: 0; transition: opacity 120ms;
+    color: var(--foreground); background: color-mix(in oklab, var(--background) 82%, transparent);
+    box-shadow: 0 0 0 1px var(--border-strong), 0 2px 6px rgb(0 0 0 / 0.25);
+}
+.card:hover .card-similar, .card:focus-within .card-similar { opacity: 1; }
+.card-similar:hover { background: var(--accent-ring); color: #fff; }
+.card-similar svg, .card-check svg { width: 16px; height: 16px; }
+.card-check { left: 8px; background: var(--accent-ring); color: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.35); }
+
+/* Chosen state, loud enough on both themes: a ring outside the border, and the unchosen cards stay as they were. */
+.card[data-selected] { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--accent-ring); }
+
+/* Settings: the switch says on or off in colour (Eagle-blue when on, a clear grey when off) and in words. */
+dialog.lg-modal { --lg-on: var(--accent-ring); --lg-off: color-mix(in oklab, var(--foreground) 30%, transparent); }
+.switch-state { min-width: 2.2em; text-align: right; font-size: 12px; color: var(--muted-foreground); }
+.switch-state[data-on] { color: var(--accent-ring); }
+dialog.lg-modal .setting-hint { color: color-mix(in oklab, var(--foreground) 70%, transparent); }

@@ -46,7 +46,7 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
                     <section className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                             <div className="text-sm">{t("settings.service")}</div>
-                            <div className="truncate text-xs text-muted-foreground" title={health.detail}>{health.detail}</div>
+                            <div className="setting-hint truncate text-xs" title={health.detail}>{health.detail}</div>
                         </div>
                         <RefreshButton onRefresh={onCheck} labels={{ refresh: t("settings.check"), refreshing: t("settings.checking"), updated: t("settings.checked") }} />
                     </section>
@@ -54,13 +54,16 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
                     <section className="flex items-center justify-between gap-3">
                         <div>
                             <div className="text-sm">{t("settings.glassTitle")}</div>
-                            <div className="text-xs text-muted-foreground">{t("settings.glassHint")}</div>
+                            <div className="setting-hint text-xs">{t("settings.glassHint")}</div>
                         </div>
-                        <Switch
-                            aria-label={t("settings.glassTitle")}
-                            checked={bend}
-                            onCheckedChange={(v) => { setBend(v); applyGlassBend(v); }}
-                        />
+                        <div className="flex items-center gap-2">
+                            <span className="switch-state" data-on={bend || undefined}>{t(bend ? "settings.on" : "settings.off")}</span>
+                            <Switch
+                                aria-label={t("settings.glassTitle")}
+                                checked={bend}
+                                onCheckedChange={(v) => { setBend(v); applyGlassBend(v); }}
+                            />
+                        </div>
                     </section>
                 </div>
             </Modal.Body>
