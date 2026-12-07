@@ -29,7 +29,7 @@ The plugin's UI looked right in headless Chromium and wrong in Eagle, repeatedly
 ## Solution
 - Removed every override of Glisse's background, border, shadow and blur. Own look comes from our own elements (`OutlineSwitch`, plain buttons) and `outline`, never from restyling `.lg-*`.
 - Dropped the fixed width on `SegmentedControl`.
-- Converted all `oklch()` and `color-mix()` in `adapters/eagle-plugin/src/index.css` and `adapters/eagle-plugin/src/theme.css` to static `rgba()` or hex, set the build target to `chrome108`, and added `-webkit-background-clip: text` for the shimmer.
+- Converted every `oklch()` and `color-mix()` in our own stylesheets (`adapters/eagle-plugin/src/index.css` and `adapters/eagle-plugin/src/theme.css`) to static `rgba()` or hex, set the build target to `chrome108`, and added `-webkit-background-clip: text` for the shimmer.
 - Guard: `adapters/eagle-plugin/test/style-rules.test.ts` fails on a Glisse glass override, on any `color-mix()` or `oklch()` in our CSS, and on a styled `SegmentedControl`. Run by `pnpm test`.
 
 ## What the test cannot hold
@@ -37,6 +37,9 @@ The plugin's UI looked right in headless Chromium and wrong in Eagle, repeatedly
 - **Eagle remembers window size.** `window-state.json` in the plugin folder overrides `manifest.json` `width` and `height`. The plugin calls `eagle.window.setSize(920, 620)` on start to open at the designed size.
 - **Scroll flicker in the settings dialog** came from the "refraction off while scrolling" hook toggling `data-glisse-refraction` under an open dialog. It now ignores scrolls while a `dialog` is open.
 - **Glisse refraction is the main scroll cost.** In headless Chromium the grid scrolled at a 5.6 ms median either way, so the cost only shows on the real GPU. The settings switch "Glass bending" turns refraction off.
+
+## Known gap: vendored Dots Engine code
+`adapters/eagle-plugin/src/components/ui/dot-matrix/dot-matrix-look.ts` still builds `color-mix()` and `light-dark()` strings. Only the DOM and SVG renderers and the server-render frame use them. The plugin uses the default canvas renderer, which paints from JavaScript. Its `darkAt` in `dot-matrix-theme.ts` falls back to `matchMedia("(prefers-color-scheme: dark)")` when `light-dark()` is unsupported, so the dots follow the system theme, not Eagle's own theme. Not verified in Eagle. `adapters/eagle-plugin/test/style-rules.test.ts` fails if any component outside that folder passes a `renderer` prop, which is how this path would be reached.
 
 ## Prevention
 Run `pnpm test` in `adapters/eagle-plugin` before building. When a UI bug appears in Eagle but not in a browser, check Chromium 108 syntax support first.

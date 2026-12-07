@@ -15,7 +15,7 @@ Read the matching note in `docs/solutions/` first. For the Eagle plugin UI that 
 
 ## Eagle plugin rules
 
-- Eagle 4.0 runs Electron 22.3.7 (Chromium 108). No `color-mix()`, no `oklch()`, and `background-clip: text` needs the `-webkit-` form. A headless Chromium screenshot will not show these failures. `test/style-rules.test.ts` guards the CSS.
+- Eagle 4.0 runs Electron 22.3.7 (Chromium 108). No `color-mix()`, no `oklch()`, and `background-clip: text` needs the `-webkit-` form. Dots Engine's DOM and SVG renderers emit `color-mix()` and `light-dark()`, so use its default canvas renderer. A headless Chromium screenshot will not show these failures. `test/style-rules.test.ts` guards the CSS.
 - Glisse draws its own glass. Change only layout and `--lg-*` variables. Never override its background, border, shadow or blur, and never give `SegmentedControl` a width or class.
 - Every user-facing string goes through `t()` and needs an entry in all four files in `src/locales/`. `test/translate.test.ts` enforces equal keys and placeholders.
 - The window loads from `file://`: one classic deferred script, no module scripts, workers inline. `test/build.test.ts` guards this.

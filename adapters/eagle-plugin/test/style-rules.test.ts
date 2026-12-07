@@ -63,6 +63,10 @@ test("no Glisse SegmentedControl is given its own style or class", () => {
     for (const file of components) assert.equal(sizedSegmented(read(file)), false, `${file}: let SegmentedControl size itself`);
 });
 
+test("no component picks a Dots Engine renderer (the DOM and SVG ones emit color-mix and light-dark, which Chromium 108 drops)", () => {
+    for (const file of components) assert.doesNotMatch(read(file), /\brenderer=|dot-matrix-(dom|svg|webgl)/, `${file}: use the default canvas renderer`);
+});
+
 test("the detectors catch what they exist for", () => {
     assert.deepEqual(glassOverrides(".lg-switch-thumb { box-shadow: none; }"), [".lg-switch-thumb { box-shadow: none }"]);
     assert.equal(glassOverrides("dialog.lg-modal .lg-input { background: red !important; }").length, 1);
