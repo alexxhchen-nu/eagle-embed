@@ -30,6 +30,15 @@ export default function App() {
     }, [s.checkHealth]);
 
     const results = s.view.kind === "results" ? s.view : null;
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape" && s.selected.length && !settings) { e.preventDefault(); void s.clearSelection(); }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [s.selected.length, s.clearSelection, settings]);
+
+    const allSelected = results !== null && results.hits.length > 0 && results.hits.every((h) => s.selected.includes(h.id));
     const clear = () => { setQ(""); live.cancel(); focusSearch(); };
 
     return (
@@ -42,15 +51,15 @@ export default function App() {
                         {results ? (
                             <>
                                 <div className="mb-2 flex items-center gap-2">
-                                    <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={results.title}>
-                                        {results.title}
+                                    <span className="meta-text min-w-0 flex-1 truncate text-xs" title={results.title}>
+                                        {results.title}{s.selected.length > 0 && <b className="selected-count"> · {t("results.selectedCount", { n: s.selected.length })}</b>}
                                     </span>
                                     <Button
                                         size="sm"
                                         icon={icon("select-all")}
-                                        onClick={() => void s.select(results.hits.map((h) => h.id))}
+                                        onClick={() => void (allSelected ? s.clearSelection() : s.select(results.hits.map((h) => h.id)))}
                                     >
-                                        <span className="max-sm:hidden">{t("results.selectAll")}</span>
+                                        <span className="max-sm:hidden">{t(allSelected ? "results.deselectAll" : "results.selectAll")}</span>
                                     </Button>
                                 </div>
                                 <div role="list" className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-2.5">
@@ -60,7 +69,7 @@ export default function App() {
                                             hit={hit}
                                             index={i}
                                             selected={s.selected.includes(hit.id)}
-                                            onPick={(id) => void s.select([id])}
+                                            onPick={(id) => void s.toggle(id)}
                                             onSimilar={(id, name) => void s.like(id, name)}
                                         />
                                     ))}

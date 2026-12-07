@@ -37,12 +37,15 @@
   "results": {
     "selectAll": "Select all in Eagle",
     "similarTo": "Similar to “{name}”",
-    "query": "“{q}”"
+    "query": "“{q}”",
+    "deselectAll": "Deselect all",
+    "selectedCount": "{n} selected"
   },
   "card": {
     "select": "Select {name} in Eagle",
     "findMore": "Find more like {name}",
-    "similar": "{pct} similar"
+    "similar": "{pct} similar",
+    "deselect": "Deselect {name}"
   },
   "back": "Back to previous search",
   "settings": {

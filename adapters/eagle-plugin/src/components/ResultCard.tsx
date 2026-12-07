@@ -23,13 +23,14 @@ export function ResultCard({ hit, index, selected, onPick, onSimilar }: Props) {
             data-selected={selected || undefined}
             className={cn(
                 "card group relative overflow-hidden rounded-2xl border-2 bg-card transition-colors",
-                selected ? "border-(--accent-ring) bg-(--accent-ring)/25" : "border-transparent hover:border-(--accent-ring)/60",
+                selected ? "border-(--accent-ring)" : "border-transparent hover:border-(--accent-ring)/60",
             )}
         >
             <button
                 type="button"
                 className="flex w-full cursor-pointer flex-col text-left"
-                aria-label={t("card.select", { name: hit.name })}
+                aria-label={t(selected ? "card.deselect" : "card.select", { name: hit.name })}
+                aria-pressed={selected}
                 onClick={() => onPick(hit.id)}
             >
                 <img
@@ -42,7 +43,7 @@ export function ResultCard({ hit, index, selected, onPick, onSimilar }: Props) {
                 />
                 <span className="block min-w-0 px-2.5 pt-1.5 pb-2">
                     <span className="block truncate text-xs" title={hit.name}>{hit.name}</span>
-                    <span className="block text-[11px] text-muted-foreground">{t("card.similar", { pct: percent(hit.score) })}</span>
+                    <span className="meta-text block text-[11px]">{t("card.similar", { pct: percent(hit.score) })}</span>
                 </span>
             </button>
             {selected && <span className="card-check" aria-hidden="true">{icon("check")}</span>}

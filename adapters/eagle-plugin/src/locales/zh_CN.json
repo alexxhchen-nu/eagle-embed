@@ -37,12 +37,15 @@
   "results": {
     "selectAll": "在 Eagle 中全选",
     "similarTo": "与“{name}”相似",
-    "query": "“{q}”"
+    "query": "“{q}”",
+    "deselectAll": "取消全选",
+    "selectedCount": "已选 {n}"
   },
   "card": {
     "select": "在 Eagle 中选中 {name}",
     "findMore": "找与 {name} 相似的",
-    "similar": "相似度 {pct}"
+    "similar": "相似度 {pct}",
+    "deselect": "取消选中 {name}"
   },
   "back": "返回上一次搜索",
   "settings": {

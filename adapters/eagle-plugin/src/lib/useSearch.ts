@@ -37,6 +37,8 @@ export function useSearch() {
 
     const [view, setView] = useState<View>({ kind: "idle" });
     const [selected, setSelected] = useState<string[]>([]);
+    const selectedRef = useRef<string[]>([]);
+    selectedRef.current = selected;
     const [health, setHealth] = useState<HealthState>({ state: "checking", detail: t("status.checkingDetail") });
     const [previous, setPrevious] = useState<{ q: string } | null>(null);
 
@@ -151,5 +153,15 @@ export function useSearch() {
         [checkHealth],
     );
 
-    return { base, view, selected, health, previous, search, like, select, saveBase, checkHealth };
+    /** Click on a card: select it, or take it out of the selection when it is already in. Eagle's select() replaces the selection, so we send the new whole. */
+    const toggle = useCallback(
+        async (id: string) => {
+            await select(selectedRef.current.includes(id) ? selectedRef.current.filter((x) => x !== id) : [...selectedRef.current, id]);
+        },
+        [select],
+    );
+
+    const clearSelection = useCallback(() => select([]), [select]);
+
+    return { base, view, selected, health, previous, search, like, select, toggle, clearSelection, saveBase, checkHealth };
 }

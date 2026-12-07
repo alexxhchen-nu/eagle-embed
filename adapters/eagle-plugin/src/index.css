@@ -51,9 +51,9 @@ button, input, dialog { font-family: inherit; }
     box-shadow: 0 0 0 1px var(--border-strong), 0 2px 6px rgb(0 0 0 / 0.25);
 }
 .card:hover .card-similar, .card:focus-within .card-similar { opacity: 1; }
-.card-similar:hover { background: var(--accent-ring); color: #fff; }
+.card-similar:hover { background: #2f6df6; color: #fff; }
 .card-similar svg, .card-check svg { width: 16px; height: 16px; }
-.card-check { left: 8px; background: var(--accent-ring); color: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.35); }
+.card-check { left: 8px; background: #2f6df6; color: #fff; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgb(0 0 0 / 0.35); box-shadow: 0 2px 6px rgb(0 0 0 / 0.35); }
 
 /* Chosen state, loud enough on both themes: a ring outside the border, and the unchosen cards stay as they were. */
 .card[data-selected] { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--accent-ring); }
@@ -63,3 +63,15 @@ dialog.lg-modal { --lg-on: var(--accent-ring); --lg-off: color-mix(in oklab, var
 .switch-state { min-width: 2.2em; text-align: right; font-size: 12px; color: var(--muted-foreground); }
 .switch-state[data-on] { color: var(--accent-ring); }
 dialog.lg-modal .setting-hint { color: color-mix(in oklab, var(--foreground) 70%, transparent); }
+
+/* Text colours chosen for contrast (checked against both themes in test/contrast). Secondary text is the foreground at 72%, not a grey. */
+.meta-text { color: color-mix(in oklab, var(--foreground) 72%, var(--card)); }
+.selected-count { color: var(--accent-ring); font-weight: 600; }
+:root:not(.dark) .selected-count { color: #1d4ed8; }
+
+/* Chosen card: keep the dark (or light) card body and tint it, so the text stays readable; ring and check do the shouting. */
+.card[data-selected] { background: color-mix(in oklab, var(--accent-ring) 26%, var(--card)); }
+.card[data-selected] .meta-text { color: var(--foreground); }
+
+/* Scrollbar that follows the theme instead of the white system one. */
+.lg-scroll-view { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 35%, transparent) transparent; }

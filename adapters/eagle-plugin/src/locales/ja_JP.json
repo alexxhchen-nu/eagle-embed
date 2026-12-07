@@ -37,12 +37,15 @@
   "results": {
     "selectAll": "Eagle ですべて選択",
     "similarTo": "「{name}」に似た画像",
-    "query": "「{q}」"
+    "query": "「{q}」",
+    "deselectAll": "すべて選択解除",
+    "selectedCount": "{n} 件選択中"
   },
   "card": {
     "select": "Eagle で {name} を選択",
     "findMore": "{name} に似た画像を探す",
-    "similar": "類似度 {pct}"
+    "similar": "類似度 {pct}",
+    "deselect": "{name} の選択を解除"
   },
   "back": "前の検索に戻る",
   "settings": {
