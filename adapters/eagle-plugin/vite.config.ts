@@ -33,9 +33,22 @@ function eagleLocales(): Plugin {
     };
 }
 
+/** Ships the project LICENSE and THIRD_PARTY_NOTICES.md inside the plugin folder: the bundled code and fonts require their notices to travel with it. */
+function licenseFiles(): Plugin {
+    const root = path.resolve(import.meta.dirname, "..", "..");
+    return {
+        name: "eagle-license-files",
+        generateBundle() {
+            for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.md"]) {
+                this.emitFile({ type: "asset", fileName: file, source: fs.readFileSync(path.join(root, file), "utf8") });
+            }
+        },
+    };
+}
+
 export default defineConfig({
     base: "./",
-    plugins: [react(), tailwindcss(), classicScripts(), eagleLocales()],
+    plugins: [react(), tailwindcss(), classicScripts(), eagleLocales(), licenseFiles()],
     resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
     worker: { format: "iife" },
     build: {

@@ -10,3 +10,10 @@ node_modules/
 window-state.json
 adapters/eagle-plugin/dist/
 ops/chromium108-check/out-*.png
+
+# Personal Eagle organizer (Jev labels, local gateway, scheduled tasks). Kept on disk, not published.
+skills/eagle-organize/
+assets/ai-action/
+docs/MIGRATION.md
+ops/eagle-organize-task.ps1
+release/

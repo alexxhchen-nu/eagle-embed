@@ -60,6 +60,9 @@ type serveReply struct {
 
 const icon = "Images/icon.png"
 
+// startServiceCmd runs the scheduled task that ops/eagle-embed-serve-task.ps1 registers; when it does not exist, it opens the install guide.
+const startServiceCmd = `schtasks /query /tn eagle-embed-serve >nul 2>&1 && schtasks /run /tn eagle-embed-serve || start "" https://github.com/alexxhchen-nu/eagle-embed#install`
+
 // baseURL accepts only loopback http(s) addresses: queries must never leave this computer.
 func baseURL(raw string) (string, error) {
 	if strings.TrimSpace(raw) == "" {
@@ -101,7 +104,7 @@ func fetch(client *http.Client, base, path string, params url.Values) (int, serv
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	var r serveReply
 	if err := json.Unmarshal(body, &r); err != nil {
-		return -1, serveReply{Error: fmt.Sprintf("the service sent a reply that is not JSON (HTTP %d)", resp.StatusCode)}, nil
+		return -1, serveReply{Error: tr("notjson", resp.StatusCode)}, nil
 	}
 	return resp.StatusCode, r, nil
 }
@@ -118,7 +121,7 @@ func hitsToResults(hits []hit) []result {
 		}
 		out = append(out, result{
 			Title:       h.Name,
-			SubTitle:    fmt.Sprintf("%d%% similar - Enter opens it in Eagle, Shift+Enter for more", pct),
+			SubTitle:    tr("hit.sub", pct),
 			IcoPath:     icon,
 			Score:       1000 - i, // keep the service's order: Flow sorts by Score
 			ContextData: []any{h.ID, h.Name},
@@ -135,7 +138,7 @@ func hitsToResults(hits []hit) []result {
 func handleQuery(client *http.Client, base, q string) []result {
 	mode, arg := parseQuery(q)
 	if len([]rune(arg)) < minQueryLen {
-		return info("Describe the image you want", "Any language. Or: es like <part of an item name>")
+		return info(tr("hint.title"), tr("hint.sub"))
 	}
 	var status int
 	var r serveReply
@@ -146,41 +149,41 @@ func handleQuery(client *http.Client, base, q string) []result {
 		status, r, err = fetch(client, base, "/search", url.Values{"q": {arg}, "k": {strconv.Itoa(resultCount)}})
 	}
 	if err != nil {
-		var re result
-		re = result{
-			Title:    "The search service is not running",
-			SubTitle: "Press Enter to start it (or run: uv run --script eagle_embed.py serve)",
+		// The Enter action starts the scheduled task from ops/eagle-embed-serve-task.ps1; when that task was never registered
+		// it opens the setup guide instead of showing a console error.
+		return []result{{
+			Title:    tr("down.title"),
+			SubTitle: tr("down.sub"),
 			IcoPath:  icon,
 			JsonRPCAction: &action{
 				Method:     "Flow.Launcher.ShellRun",
-				Parameters: []any{"schtasks /run /tn eagle-embed-serve", "cmd.exe"},
+				Parameters: []any{startServiceCmd, "cmd.exe"},
 			},
-		}
-		return []result{re}
+		}}
 	}
 	switch {
 	case status == 409:
-		out := info(r.Error, "Type more of the name")
+		out := info(r.Error, tr("many.sub"))
 		for _, m := range r.Matches {
 			if len(out) > resultCount {
 				break
 			}
-			out = append(out, result{Title: m, SubTitle: "matches your text", IcoPath: icon})
+			out = append(out, result{Title: m, SubTitle: tr("many.match"), IcoPath: icon})
 		}
 		return out
 	case status == 503:
-		return info("Nothing is indexed yet", r.Error)
+		return info(tr("empty.title"), r.Error)
 	case status == 502:
-		return info("The embedding service failed", r.Error)
+		return info(tr("embedfail.title"), r.Error)
 	case status != 200:
 		msg := r.Error
 		if msg == "" {
 			msg = "HTTP " + strconv.Itoa(status)
 		}
-		return info("Search failed", msg)
+		return info(tr("failed.title"), msg)
 	}
 	if len(r.Results) == 0 {
-		return info("Nothing found", arg)
+		return info(tr("nothing.title"), arg)
 	}
 	return hitsToResults(r.Results)
 }
@@ -196,11 +199,11 @@ func contextMenu(data []json.RawMessage) []result {
 	}
 	return []result{
 		{
-			Title: "Copy name", SubTitle: inner[1], IcoPath: icon,
+			Title: tr("ctx.copyname"), SubTitle: inner[1], IcoPath: icon,
 			JsonRPCAction: &action{Method: "Flow.Launcher.CopyToClipboard", Parameters: []any{inner[1], false, true}},
 		},
 		{
-			Title: "Copy Eagle link", SubTitle: "eagle://item/" + inner[0], IcoPath: icon,
+			Title: tr("ctx.copylink"), SubTitle: "eagle://item/" + inner[0], IcoPath: icon,
 			JsonRPCAction: &action{Method: "Flow.Launcher.CopyToClipboard", Parameters: []any{"eagle://item/" + inner[0], false, true}},
 		},
 	}
@@ -232,9 +235,10 @@ func run(args []string, stdout io.Writer, env func(string) string, client *http.
 			if len(req.Parameters) > 0 {
 				_ = json.Unmarshal(req.Parameters[0], &q)
 			}
+			setLang(env)
 			base, err := baseURL(env("EAGLE_EMBED_URL"))
 			if err != nil {
-				out.Result = info("Bad setting", err.Error())
+				out.Result = info(tr("badsetting"), err.Error())
 			} else if superseded(os.TempDir()+string(os.PathSeparator)+"eagle-embed-flow.ticket", wait) {
 				out.Result = []result{} // a newer keystroke is being handled
 			} else {

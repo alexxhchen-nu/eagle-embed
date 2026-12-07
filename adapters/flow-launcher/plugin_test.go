@@ -210,3 +210,82 @@ func TestRunSpeaksTheFlowProtocol(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Results must not depend on the language of the machine that runs the tests.
+func TestMain(m *testing.M) {
+	osLangID = func() uint16 { return 0x0409 }
+	os.Exit(m.Run())
+}
+
+func TestEveryLanguageHasEveryMessageWithTheSamePlaceholders(t *testing.T) {
+	for code, table := range messages {
+		if len(table) != len(messages["en"]) {
+			t.Errorf("%s has %d messages, en has %d", code, len(table), len(messages["en"]))
+		}
+		for key, en := range messages["en"] {
+			got, ok := table[key]
+			if !ok || strings.TrimSpace(got) == "" {
+				t.Errorf("%s is missing %q", code, key)
+				continue
+			}
+			if strings.Count(got, "%d") != strings.Count(en, "%d") {
+				t.Errorf("%s %q has %d placeholders, en has %d", code, key, strings.Count(got, "%d"), strings.Count(en, "%d"))
+			}
+		}
+	}
+}
+
+func TestLanguageFollowsWindowsAndTheOverride(t *testing.T) {
+	cases := []struct {
+		override string
+		id       uint16
+		want     string
+	}{
+		{"", 0x0409, "en"}, {"", 0x0809, "en"}, // English (US, UK)
+		{"", 0x0804, "zh_CN"}, {"", 0x1004, "zh_CN"}, // Simplified: China, Singapore
+		{"", 0x0404, "zh_TW"}, {"", 0x0c04, "zh_TW"}, {"", 0x1404, "zh_TW"}, // Traditional: Taiwan, Hong Kong, Macao
+		{"", 0x0411, "ja_JP"},
+		{"", 0x040c, "en"},           // French: unsupported, falls back to English
+		{"ja_JP", 0x0409, "ja_JP"},   // the override wins over Windows
+		{"klingon", 0x0804, "zh_CN"}, // an unknown override is ignored
+	}
+	for _, c := range cases {
+		if got := pickLang(c.override, c.id); got != c.want {
+			t.Errorf("pickLang(%q, %#x) = %q, want %q", c.override, c.id, got, c.want)
+		}
+	}
+}
+
+func TestResultsAreInTheChosenLanguage(t *testing.T) {
+	defer func() { lang = "en" }()
+	srv := httptest.NewServer(nil)
+	url := srv.URL
+	srv.Close()
+	env := func(k string) string {
+		if k == "EAGLE_EMBED_LANG" {
+			return "zh_CN"
+		}
+		return ""
+	}
+	var out bytes.Buffer
+	if code := run([]string{`{"method":"query","parameters":["retro poster"]}`}, &out, func(k string) string {
+		if k == "EAGLE_EMBED_URL" {
+			return url
+		}
+		return env(k)
+	}, &http.Client{Timeout: time.Second}, 0); code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	if !strings.Contains(out.String(), "搜索服务没有运行") {
+		t.Errorf("not Chinese: %s", out.String())
+	}
+}
+
+func TestServiceDownActionFallsBackToTheSetupGuide(t *testing.T) {
+	// Enter must never flash a console error for people who never registered the task.
+	for _, want := range []string{"schtasks /query /tn eagle-embed-serve", "schtasks /run /tn eagle-embed-serve", "start", "github.com/alexxhchen-nu/eagle-embed"} {
+		if !strings.Contains(startServiceCmd, want) {
+			t.Errorf("startServiceCmd lacks %q: %s", want, startServiceCmd)
+		}
+	}
+}

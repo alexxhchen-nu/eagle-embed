@@ -11,7 +11,8 @@ const path = require("path");
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--") && !/(chromium108-check|main\.js)$/.test(a));
 const [mode = "plugin", theme = "DARK", w = "920", h = "620", out = path.join(__dirname, "out")] = args;
-const DIST = path.join(__dirname, "..", "..", "adapters", "eagle-plugin", "dist", "index.html");
+// C108_DIST points the check at an unpacked .eagleplugin instead of the build folder (see ops/package-release.ps1).
+const DIST = process.env.C108_DIST ? path.join(process.env.C108_DIST, "index.html") : path.join(__dirname, "..", "..", "adapters", "eagle-plugin", "dist", "index.html");
 
 // Without these the window counts as covered, Chromium stops painting and every capture comes back empty.
 app.commandLine.appendSwitch("disable-features", "CalculateNativeWinOcclusion");
@@ -36,7 +37,14 @@ app.whenReady().then(async () => {
     const outside = [];
     for (const e of s.querySelectorAll("*")) {
       const r = e.getBoundingClientRect();
-      if (r.width > 0 && (r.right > sr.right + 0.5 || r.left < sr.left - 0.5)) outside.push(e.tagName + "." + String(e.className).slice(0, 28));
+      if (!(r.width > 0 && (r.right > sr.right + 0.5 || r.left < sr.left - 0.5))) continue;
+      // Not a problem when an ancestor inside the box clips it (a sliding progress block inside its overflow:hidden track).
+      let clipped = false;
+      for (let a = e.parentElement; a && a !== s; a = a.parentElement) {
+        const ar = a.getBoundingClientRect();
+        if (getComputedStyle(a).overflowX !== "visible" && ar.left >= sr.left - 0.5 && ar.right <= sr.right + 0.5) { clipped = true; break; }
+      }
+      if (!clipped) outside.push(e.tagName + "." + String(e.className).slice(0, 28));
     }
     const bar = document.querySelector(".lg-modal-bar").getBoundingClientRect();
     return JSON.stringify({

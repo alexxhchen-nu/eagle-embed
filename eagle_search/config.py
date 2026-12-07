@@ -10,7 +10,7 @@ Config file: ~/.config/eagle-embed/config.toml (override the path with EAGLE_EMB
     base_url    = "https://generativelanguage.googleapis.com/v1beta"   # your own proxy or gateway works too
     api_key_env = "GEMINI_API_KEY"          # the NAME of the variable that holds the key
     [store]
-    path = 'D:\\Eagle\\embeddings.db'
+    path = '~/.local/share/eagle-embed/embeddings.db'
     [eagle]
     url = "http://localhost:41595"
     [serve]
@@ -39,6 +39,7 @@ from typing import Any
 CONFIG_PATH = Path.home() / ".config/eagle-embed/config.toml"
 SECRETS = Path.home() / ".config/mise/secrets.env"
 TOKEN_PATH = Path.home() / ".config/eagle-embed/serve.token"
+DEFAULT_DB = Path.home() / ".local/share/eagle-embed/embeddings.db"
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 
 # What each provider needs by default, and what every supported model accepts.
@@ -215,7 +216,7 @@ def load_with_sources(env: Mapping[str, str] | None = None, path: Path | None = 
 
     settings = Settings(
         embed=embed,
-        db_path=Path(str(pick("EAGLE_EMBED_DB", "store", "path", r"D:\Eagle\embeddings.db"))),
+        db_path=Path(str(pick("EAGLE_EMBED_DB", "store", "path", DEFAULT_DB))).expanduser(),
         eagle_url=str(pick("EAGLE_API", "eagle", "url", "http://localhost:41595")).rstrip("/"),
         host=host,
         port=port,

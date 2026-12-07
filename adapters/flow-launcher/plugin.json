@@ -1,5 +1,7 @@
 {
+  "$schema": "https://www.flowlauncher.com/schemas/plugin.schema.json",
   "ID": "8b6f3f0e4c1a4f6e9d5a7c2b1e0f4a93",
+  "ActionKeywords": ["es"],
   "ActionKeyword": "es",
   "Name": "Eagle Semantic Search",
   "Description": "Find images in your Eagle library by describing them, or by example (es like <name>)",

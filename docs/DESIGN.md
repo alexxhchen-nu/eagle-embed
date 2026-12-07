@@ -24,10 +24,10 @@ and lists the images whose fingerprints are closest.
 | **Eagle app + library** | Where your images live. This tool never changes them | existing |
 | **Eagle local API** (`localhost:41595`) | Eagle's front desk: other programs on your PC can ask it for the image list and thumbnails. Works only while Eagle is open | existing |
 | **Gemini Embedding 2** (Google) | The fingerprint maker. Takes an image or a sentence, returns the numbers. About $0.00012 per image | existing service |
-| **`embeddings.db`** (`D:\Eagle\`) | A notebook of fingerprints, one line per image (7.5 MB for 912 images). Can be deleted and rebuilt for about $0.1 | **built** |
+| **`embeddings.db`** (`~/.local/share/eagle-embed/` by default) | A notebook of fingerprints, one line per image (7.5 MB for 912 images). Can be deleted and rebuilt for about $0.1 | **built** |
 | **Indexer** | The clerk. Finds images without a fingerprint, gets one from Gemini, writes it in the notebook. Skips everything already done | **built** |
 | **Searcher** | The matcher. Compares your question's fingerprint with every image's and returns the closest | **built** |
-| **Watcher** (`eagle-organize-watch`) | The doorbell. A new image in Eagle gets tagged and renamed, then the indexer is told | **built** (hook added; not yet exercised by a real new image) |
+| **Scheduled index** | The doorbell. Runs the indexer on a timer, or from any watcher you already use, so new images get fingerprints | **optional**: run `index` on a schedule; a personal watcher is not part of this repository |
 | **`serve`** | A small always-on receptionist: other programs send it a web request and get search results back. Listens on your PC only | **built**; starts at logon through the scheduled task `eagle-embed-serve` (`ops/eagle-embed-serve-task.ps1`), checked running under that task. Reboot not yet tried |
 | **Eagle plugin** | A search window inside Eagle: search box, thumbnails, click to jump to the image | **built and working** in a real window (search, thumbnails, dark theme, click-to-select); a few buttons not yet exercised (see slice 4) |
 | **Flow Launcher plugin** | Type `es retro poster` in Flow Launcher and get the results | **built and working** in Flow (user-confirmed; screenshot shows results under `es`); Enter-opens-in-Eagle was reported as "works well" without naming that step; no thumbnails; known gap: results appear while the Chinese IME is still composing pinyin (see slice 3) |
@@ -106,9 +106,7 @@ One repository, separate setups per front end. The core and each adapter share n
 ```
 eagle_embed.py, eagle_search/      core: Library, Embedder, Store, Indexer, Searcher, CLI   (built)
 skills/eagle-embed/                agent manual for the search tool                          (built)
-skills/eagle-organize/             copy of the tagging/renaming organizer + watcher          (copied, see docs/MIGRATION.md)
-ops/                               scheduled-task registration                               (copied)
-assets/ai-action/                  Eagle AI Action template                                  (copied)
+ops/                               scheduled-task registration for `serve`, and plugin installers   (built)
 adapters/flow-launcher/            plugin.json, plugin.go (Go, one exe), tests, Images/      (built)
 adapters/eagle-plugin/             Vite + React app: public/manifest.json, src/, test/; Eagle loads dist/   (built)
 docs/
@@ -140,7 +138,7 @@ Config file: `~/.config/eagle-embed/config.toml` (see `config.example.toml`); sh
 | `[embed] dim` | `EAGLE_EMBED_DIM` | vector size, checked against the model's range | `1536` / `1024` |
 | `[embed] base_url` | `EAGLE_EMBED_BASE_URL` | where the API lives: the vendor, or your own proxy or gateway | vendor endpoint |
 | `[embed] api_key_env` | `EAGLE_EMBED_API_KEY_ENV` | the **name** of the variable that holds the key | `GEMINI_API_KEY` / `JINA_API_KEY` |
-| `[store] path` | `EAGLE_EMBED_DB` | the vector database file | `D:\Eagle\embeddings.db` |
+| `[store] path` | `EAGLE_EMBED_DB` | the vector database file | `~/.local/share/eagle-embed/embeddings.db` |
 | `[eagle] url` | `EAGLE_API` | Eagle's local API | `http://localhost:41595` |
 | `[serve] host`, `port` | `EAGLE_EMBED_HOST`, `EAGLE_EMBED_PORT` | loopback only; any other host is rejected | `127.0.0.1`, `8737` |
 

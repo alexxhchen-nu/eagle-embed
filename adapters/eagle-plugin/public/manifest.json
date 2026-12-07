@@ -8,7 +8,7 @@
     "keywords": ["search", "semantic", "similar", "embedding", "语义搜索", "以图搜图"],
     "fallbackLanguage": "en",
     "languages": ["en", "zh_CN", "zh_TW", "ja_JP"],
-    "devTools": true,
+    "devTools": false,
     "main": {
         "url": "index.html",
         "width": 920,

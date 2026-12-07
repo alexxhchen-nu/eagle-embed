@@ -46,3 +46,15 @@ test("Eagle's _locales folder ships every language and the manifest names them",
     }
     assert.ok(manifest.languages.includes(manifest.fallbackLanguage));
 });
+
+test("the release manifest has developer tools off (Eagle's review rejects devTools: true)", () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(dist, "manifest.json"), "utf8"));
+    assert.notEqual(manifest.devTools, true);
+    assert.ok(manifest.id && manifest.name);
+});
+
+test("the plugin folder carries the license and the third-party notices (Dots Engine's Commons Clause and the font license must travel with the code)", () => {
+    assert.match(fs.readFileSync(path.join(dist, "LICENSE"), "utf8"), /MIT License/);
+    const notices = fs.readFileSync(path.join(dist, "THIRD_PARTY_NOTICES.md"), "utf8");
+    for (const needle of ["Commons Clause", "Dots Engine", "beUI", "Kubai", "SIL OPEN FONT LICENSE"]) assert.match(notices, new RegExp(needle, "i"), needle);
+});

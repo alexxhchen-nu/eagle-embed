@@ -31,7 +31,7 @@ api_key_env = "GEMINI_API_KEY"                                    # jina: JINA_A
 # api_key_env = "JINA_API_KEY"
 
 [store]
-path = 'D:\Eagle\embeddings.db'
+path = '~/.local/share/eagle-embed/embeddings.db'   # the vector database; any path works. Keep it on a drive with room (about 8 KB per image)
 
 [eagle]
 url = "http://localhost:41595"

@@ -20,6 +20,12 @@ def test_defaults_without_file_or_env(tmp_path):
     assert s.embed.api_key_env == "GEMINI_API_KEY"
     assert s.embed.base_url == "https://generativelanguage.googleapis.com/v1beta"
     assert (s.host, s.port) == ("127.0.0.1", 8737)
+    assert s.db_path == Path.home() / ".local/share/eagle-embed/embeddings.db"  # no drive letter: it must work on any machine
+
+
+def test_a_tilde_in_the_store_path_is_the_home_folder(tmp_path):
+    s = load(env={}, path=write(tmp_path, "[store]\npath = '~/vectors/e.db'\n"))
+    assert s.db_path == Path.home() / "vectors/e.db"
 
 
 def test_file_overrides_defaults(tmp_path):

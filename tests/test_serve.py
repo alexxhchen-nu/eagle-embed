@@ -52,6 +52,30 @@ def test_health_never_fails_when_eagle_is_unreachable():
     assert status == 200 and body["eagle"] is False
 
 
+def test_a_slow_eagle_check_in_health_never_blocks_searches():
+    # Eagle busy or gone makes available() wait. /health used to ask it while holding the service lock, so every search queued behind it.
+    release = threading.Event()
+    asking = threading.Event()
+
+    class Slow(FakeLibrary):
+        def available(self) -> bool:
+            asking.set()
+            release.wait(10)
+            return True
+
+    svc, *_ = build(library=Slow(refs(3)))
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        health = pool.submit(svc.handle, "/health", {})
+        assert asking.wait(5), "health never asked Eagle"
+        try:
+            search = pool.submit(svc.handle, "/search", q(q="anything", k=2))
+            status, _body = search.result(timeout=3)  # fails with TimeoutError if the lock is held
+            assert status == 200
+        finally:
+            release.set()
+        assert health.result(timeout=5)[0] == 200
+
+
 def test_search_returns_best_first_with_id_name_score():
     emb = FakeEmbedder()
     lib = FakeLibrary(refs(3))
@@ -221,3 +245,20 @@ def test_concurrent_requests_are_all_answered(tmp_path):
         with ThreadPoolExecutor(max_workers=8) as pool:
             statuses = list(pool.map(one, range(48)))
     assert statuses == [200] * 48
+
+
+def test_available_gives_up_on_an_eagle_that_accepts_but_never_answers():
+    import socket
+    import time
+
+    from eagle_search.library import AVAILABLE_TIMEOUT, EagleApi
+
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)  # accepts the connection at the OS level and never writes: how a busy Eagle looks
+    try:
+        started = time.monotonic()
+        assert EagleApi(f"http://127.0.0.1:{srv.getsockname()[1]}").available() is False
+        assert time.monotonic() - started < AVAILABLE_TIMEOUT + 2  # the default is 120 seconds per attempt
+    finally:
+        srv.close()

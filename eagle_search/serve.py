@@ -71,8 +71,10 @@ class Service:
         if route is None:
             return 404, {"error": f"unknown path {path}"}
         try:
+            # Asking Eagle can be slow when Eagle is busy or gone. That wait must never hold the lock, or every search queues behind it.
+            eagle = self._lib.available() if path == "/health" else None
             with self.lock:
-                return route(query)
+                return route(query) if eagle is None else self._health(query, eagle)
         except IndexEmpty as e:
             return 503, {"error": str(e)}
         except EmbedderError as e:
@@ -84,9 +86,9 @@ class Service:
         except ValueError as e:
             return 400, {"error": str(e)}
 
-    def _health(self, _q: dict[str, list[str]]) -> Reply:
+    def _health(self, _q: dict[str, list[str]], eagle: bool = False) -> Reply:
         emb = self.embedder
-        return 200, {"model": emb.name, "dim": emb.dim, "vectors": count_vectors(self.store, emb), "eagle": self._lib.available()}
+        return 200, {"model": emb.name, "dim": emb.dim, "vectors": count_vectors(self.store, emb), "eagle": eagle}
 
     @staticmethod
     def _one(q: dict[str, list[str]], key: str) -> str:

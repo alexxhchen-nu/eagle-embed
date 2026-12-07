@@ -20,6 +20,7 @@ from .types import ImageRef, LibraryUnavailable
 
 IMAGE_EXTS = {"jpg", "jpeg", "png", "webp", "gif"}
 MAX_SIDE = 1024
+AVAILABLE_TIMEOUT = 3  # seconds. available() is a status check, and /health asks it while holding the service lock
 
 
 class Library(Protocol):
@@ -42,7 +43,7 @@ class EagleApi:
 
     def available(self) -> bool:
         try:
-            request_json(f"{self._base}/api/application/info", retries=1)
+            request_json(f"{self._base}/api/application/info", retries=1, timeout=AVAILABLE_TIMEOUT)
             return True
         except HttpError:
             return False
