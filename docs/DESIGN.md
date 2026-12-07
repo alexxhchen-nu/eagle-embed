@@ -29,7 +29,7 @@ and lists the images whose fingerprints are closest.
 | **Searcher** | The matcher. Compares your question's fingerprint with every image's and returns the closest | **built** |
 | **Watcher** (`eagle-organize-watch`) | The doorbell. A new image in Eagle gets tagged and renamed, then the indexer is told | **built** (hook added; not yet exercised by a real new image) |
 | **`serve`** | A small always-on receptionist: other programs send it a web request and get search results back. Listens on your PC only | **built** (run with `eagle_embed.py serve`; not yet started automatically at logon) |
-| **Eagle plugin** | A search window inside Eagle: search box, thumbnails, click to jump to the image | **built**, loads in Eagle and shows in the plugin panel; its window has **not yet been opened and used** (see slice 4) |
+| **Eagle plugin** | A search window inside Eagle: search box, thumbnails, click to jump to the image | **built**; search, thumbnails and dark theme confirmed in a real window; click-to-select and "Similar" not yet confirmed (see slice 4) |
 | **Flow Launcher plugin** | Type `es retro poster` in Flow Launcher and get the results | **planned** |
 | **Agent access (MCP)** | Lets an AI agent search your library | later |
 
@@ -284,13 +284,13 @@ Each slice depends only on the interface of the one before it, and can ship alon
 | 1 | Tests through the interfaces using `FakeLibrary`, `FakeEmbedder`, `MemoryStore` | **Done.** Skip-unchanged, rename-without-re-embed, remove-deleted, ranking order, `IndexEmpty`, `Ambiguous`, both stores against one contract, plus settings, the two embedding adapters (against a stub server), `check`, and `serve` (handler and real socket) |
 | 2 | `serve` per section 4 | **Done.** Every row of the table was exercised with `curl` against the live server and by tests; a search after another connection indexed sees the new vectors without a restart |
 | 3 | Flow Launcher plugin (Python, calls `serve`) | `es <text>` lists results; Enter opens `eagle://item/<id>` |
-| 4 | Eagle window plugin | **Built, partly verified.** Verified: 10 Node tests of its logic; Eagle loads it at start-up (log: `Init plugin ... eagle-embed-search`) and lists it as "Semantic Search" in the plugin panel. **Not verified:** opening the window, a real search, thumbnails, click-to-select, "Similar", CORS from the plugin window, the dark theme. Done when a search in the window selects the item in Eagle |
+| 4 | Eagle window plugin | **Built, mostly verified.** Verified by the user's screenshot of the real window: opens, health dot green, the query 复古手绘海报 returns cards with thumbnails and "63% similar" etc., dark theme applied, and the request from the plugin window to `serve` works (so CORS is fine). Also 13 Node tests of its logic. **Not yet confirmed:** click on a card selects the item in Eagle; the "Similar" button; "Select all in Eagle"; "Back"; the red-dot messages when `serve` is stopped. Done when a click selects the item in Eagle |
 | 5 | Agent access (MCP) | an agent can call search and similar |
 
 ## 11. Open questions
 
 - Autostart of `serve`: a logon scheduled task like the existing watcher (not written yet).
-- CORS for the Eagle plugin window: the headers are sent and tested with plain HTTP clients; the plugin window itself is untested.
+- CORS for the Eagle plugin window: works (search results appeared in the real plugin window).
 - `JinaEmbedder` has never run against the real API (no Jina key on this machine): run `eagle_embed.py check` after adding `JINA_API_KEY`. Its image encoding (raw base64) and its response shape (`data[].embedding`) are inferred from Jina's schema.
 - The watcher hook has not yet run on a real newly added image.
 - Non-image items (fonts, asset packs) are not indexed; the library has 1394 items, 912 of them images.
