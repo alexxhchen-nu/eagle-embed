@@ -1,0 +1,23 @@
+{
+  "manifest": { "app": { "name": "Semantic Search" } },
+  "search": { "label": "Search the library by description", "placeholder": "Describe the image you want, in any language", "clear": "Clear" },
+  "idle": { "title": "Describe what you’re looking for", "hint": "Works in any language, or press “find more like this” on a result." },
+  "loading": { "label": "Searching…" },
+  "status": {
+    "checking": "Checking", "ok": "{n} indexed", "empty": "Not indexed", "down": "Offline",
+    "detail": "{model} @ {dim}, {n} images indexed", "eagleDown": "(Eagle API unreachable)", "checkingDetail": "Checking the search service"
+  },
+  "empty": { "nothing": "Nothing found.", "gone": "The matches are no longer in the library. Run `eagle_embed.py index` to refresh." },
+  "error": {
+    "unreachable": "The search service is not running at {base}. Start it with: uv run --script eagle_embed.py serve",
+    "badAddress": "Use an address on this computer, for example http://127.0.0.1:8737", "problem": "Problem"
+  },
+  "results": { "selectAll": "Select all in Eagle", "similarTo": "Similar to “{name}”", "query": "“{q}”" },
+  "card": { "select": "Select {name} in Eagle", "findMore": "Find more like {name}", "similar": "{pct} similar" },
+  "back": "Back to previous search",
+  "settings": {
+    "title": "Settings", "open": "Settings", "addressLabel": "Search service address (this computer only)", "address": "Search service address",
+    "save": "Save", "saved": "Saved.", "service": "Service", "check": "Check", "checking": "Checking", "checked": "Checked",
+    "glassTitle": "Glass bending", "glassHint": "Turn off if scrolling feels slow. Frost and colour stay."
+  }
+}

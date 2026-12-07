@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -19,9 +20,22 @@ function classicScripts(): Plugin {
     };
 }
 
+/** Ships src/locales/*.json as dist/_locales/*.json, the layout Eagle's i18n expects (it localises the plugin's name from them). */
+function eagleLocales(): Plugin {
+    const dir = path.resolve(import.meta.dirname, "src/locales");
+    return {
+        name: "eagle-locales",
+        generateBundle() {
+            for (const file of fs.readdirSync(dir)) {
+                this.emitFile({ type: "asset", fileName: `_locales/${file}`, source: fs.readFileSync(path.join(dir, file), "utf8") });
+            }
+        },
+    };
+}
+
 export default defineConfig({
     base: "./",
-    plugins: [react(), tailwindcss(), classicScripts()],
+    plugins: [react(), tailwindcss(), classicScripts(), eagleLocales()],
     resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
     worker: { format: "iife" },
     build: {

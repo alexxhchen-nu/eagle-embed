@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as API from "./api.ts";
 import { getItems, log, selectItems } from "./host.ts";
+import { t } from "./translate.ts";
 
 const STORE_KEY = "eagleEmbed.serveUrl";
 const K = 24;
@@ -20,6 +21,11 @@ type Current = { type: "search"; q: string } | { type: "like"; id: string; name:
 
 const doFetch: API.FetchFn = (url) => fetch(url);
 
+/** Our own wording for "the service is not running"; every other message comes from the service itself. */
+function explain(outcome: API.Outcome, base: string): string {
+    return outcome.message === "unreachable" ? t("error.unreachable", { base }) : API.explain(outcome, base);
+}
+
 function loadBase(): string {
     return API.normalizeBase(localStorage.getItem(STORE_KEY)) ?? API.DEFAULT_BASE;
 }
@@ -31,7 +37,7 @@ export function useSearch() {
 
     const [view, setView] = useState<View>({ kind: "idle" });
     const [selected, setSelected] = useState<string[]>([]);
-    const [health, setHealth] = useState<HealthState>({ state: "checking", detail: "Checking the search service" });
+    const [health, setHealth] = useState<HealthState>({ state: "checking", detail: t("status.checkingDetail") });
     const [previous, setPrevious] = useState<{ q: string } | null>(null);
 
     const seq = useRef(0);
@@ -42,7 +48,7 @@ export function useSearch() {
         const b = baseRef.current;
         const r = await API.call<API.Health>(doFetch, API.healthUrl(b));
         if (!r.ok || !r.body) {
-            const next: HealthState = { state: "down", detail: API.explain(r, b) };
+            const next: HealthState = { state: "down", detail: explain(r, b) };
             setHealth(next);
             return next;
         }
@@ -50,7 +56,7 @@ export function useSearch() {
         const next: HealthState = {
             state: h.vectors > 0 ? "ok" : "empty",
             vectors: h.vectors,
-            detail: `${h.model} @ ${h.dim}, ${h.vectors} images indexed${h.eagle ? "" : " (Eagle API unreachable)"}`,
+            detail: t("status.detail", { model: h.model, dim: h.dim, n: h.vectors }) + (h.eagle ? "" : " " + t("status.eagleDown")),
         };
         setHealth(next);
         return next;
@@ -64,7 +70,7 @@ export function useSearch() {
         const hits = outcome.body?.results ?? [];
         if (!hits.length) {
             setSelected([]);
-            setView({ kind: "empty", message: "Nothing found." });
+            setView({ kind: "empty", message: t("empty.nothing") });
             return;
         }
         const items = await getItems(hits.map((h) => h.id));
@@ -72,7 +78,7 @@ export function useSearch() {
         const joined = API.joinHits(hits, items);
         setSelected([]);
         if (!joined.length) {
-            setView({ kind: "empty", message: "The matches are no longer in the library. Run `eagle_embed.py index` to refresh." });
+            setView({ kind: "empty", message: t("empty.gone") });
             return;
         }
         setView({ kind: "results", title, hits: joined });
@@ -81,7 +87,7 @@ export function useSearch() {
     const fail = useCallback(
         (outcome: API.Outcome) => {
             setSelected([]);
-            setView({ kind: "error", message: API.explain(outcome, baseRef.current) });
+            setView({ kind: "error", message: explain(outcome, baseRef.current) });
             void checkHealth();
         },
         [checkHealth],
@@ -98,7 +104,7 @@ export function useSearch() {
             setView({ kind: "loading" });
             const r = await API.call<API.SearchReply>(doFetch, API.searchUrl(baseRef.current, q, K));
             if (mySeq !== seq.current) return; // a newer request replaced this one
-            if (r.ok) await show(r, `“${q}”`, mySeq);
+            if (r.ok) await show(r, t("results.query", { q }), mySeq);
             else fail(r);
         },
         [fail, show],
@@ -116,7 +122,7 @@ export function useSearch() {
             setView({ kind: "loading" });
             const r = await API.call<API.SearchReply>(doFetch, API.likeUrl(baseRef.current, id, K));
             if (mySeq !== seq.current) return;
-            if (r.ok) await show(r, `Similar to “${name}”`, mySeq);
+            if (r.ok) await show(r, t("results.similarTo", { name }), mySeq);
             else fail(r);
         },
         [fail, show],
@@ -135,7 +141,7 @@ export function useSearch() {
     const saveBase = useCallback(
         (raw: string): string | null => {
             const next = API.normalizeBase(raw);
-            if (!next) return "Use an address on this computer, for example http://127.0.0.1:8737";
+            if (!next) return t("error.badAddress");
             localStorage.setItem(STORE_KEY, next);
             baseRef.current = next;
             setBase(next);

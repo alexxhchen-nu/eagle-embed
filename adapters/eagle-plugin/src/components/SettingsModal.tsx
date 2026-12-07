@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button, Input, Modal, Switch } from "glisse";
 import { RefreshButton } from "@/components/motion/refresh-button";
 import { applyGlassBend, loadGlassBend } from "@/lib/host";
+import { t } from "@/lib/translate";
 import type { HealthState } from "@/lib/useSearch";
 
 interface Props {
@@ -18,45 +19,45 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
     const [msg, setMsg] = useState("");
     const [bend, setBend] = useState(loadGlassBend);
 
-    const save = () => setMsg(onSave(draft) ?? "Saved.");
+    const save = () => setMsg(onSave(draft) ?? t("settings.saved"));
 
     return (
-        <Modal open={open} onOpenChange={onOpenChange} title="Settings" size="sm">
+        <Modal open={open} onOpenChange={onOpenChange} title={t("settings.title")} size="sm">
             <Modal.Body>
                 <div className="flex flex-col gap-5 p-1">
                     <section className="flex flex-col gap-2">
                         <label htmlFor="serve-base" className="text-xs text-muted-foreground">
-                            Search service address (this computer only)
+                            {t("settings.addressLabel")}
                         </label>
                         <div className="flex gap-2">
                             <Input
                                 id="serve-base"
-                                aria-label="Search service address"
+                                aria-label={t("settings.address")}
                                 value={draft}
                                 onValueChange={setDraft}
                                 spellCheck={false}
                                 onKeyDown={(e) => { if (e.key === "Enter") save(); }}
                             />
-                            <Button variant="filled" onClick={save}>Save</Button>
+                            <Button variant="filled" onClick={save}>{t("settings.save")}</Button>
                         </div>
                         <p role="status" className="min-h-4 text-xs text-muted-foreground">{msg}</p>
                     </section>
 
                     <section className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <div className="text-sm">Service</div>
+                            <div className="text-sm">{t("settings.service")}</div>
                             <div className="truncate text-xs text-muted-foreground" title={health.detail}>{health.detail}</div>
                         </div>
-                        <RefreshButton onRefresh={onCheck} labels={{ refresh: "Check", refreshing: "Checking", updated: "Checked" }} />
+                        <RefreshButton onRefresh={onCheck} labels={{ refresh: t("settings.check"), refreshing: t("settings.checking"), updated: t("settings.checked") }} />
                     </section>
 
                     <section className="flex items-center justify-between gap-3">
                         <div>
-                            <div className="text-sm">Glass bending</div>
-                            <div className="text-xs text-muted-foreground">Turn off if scrolling feels slow. Frost and colour stay.</div>
+                            <div className="text-sm">{t("settings.glassTitle")}</div>
+                            <div className="text-xs text-muted-foreground">{t("settings.glassHint")}</div>
                         </div>
                         <Switch
-                            aria-label="Glass bending"
+                            aria-label={t("settings.glassTitle")}
                             checked={bend}
                             onCheckedChange={(v) => { setBend(v); applyGlassBend(v); }}
                         />

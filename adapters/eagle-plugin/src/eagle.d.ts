@@ -9,7 +9,7 @@ interface EagleApi {
     onPluginCreate(cb: (plugin: unknown) => void): void;
     onPluginShow(cb: () => void): void;
     onThemeChanged(cb: (theme: string) => void): void;
-    app?: { theme?: string };
+    app?: { theme?: string; locale?: string };
     item: {
         select(ids: string[]): Promise<unknown>;
         getByIds(ids: string[]): Promise<EagleItemRef[]>;

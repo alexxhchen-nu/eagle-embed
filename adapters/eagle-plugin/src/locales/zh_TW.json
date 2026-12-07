@@ -1,0 +1,23 @@
+{
+  "manifest": { "app": { "name": "語意搜尋" } },
+  "search": { "label": "依描述搜尋素材庫", "placeholder": "描述你想找的圖片，任何語言都可以", "clear": "清除" },
+  "idle": { "title": "描述你要找的畫面", "hint": "支援任何語言，也可以在結果上按「找相似」。" },
+  "loading": { "label": "搜尋中…" },
+  "status": {
+    "checking": "檢查中", "ok": "已索引 {n}", "empty": "未索引", "down": "未連線",
+    "detail": "{model} @ {dim}，已索引 {n} 張圖片", "eagleDown": "（無法連線 Eagle API）", "checkingDetail": "正在檢查搜尋服務"
+  },
+  "empty": { "nothing": "找不到結果。", "gone": "符合的圖片已不在素材庫中。請執行 `eagle_embed.py index` 重新整理。" },
+  "error": {
+    "unreachable": "搜尋服務沒有在 {base} 執行。啟動方式：uv run --script eagle_embed.py serve",
+    "badAddress": "請填寫本機位址，例如 http://127.0.0.1:8737", "problem": "發生錯誤"
+  },
+  "results": { "selectAll": "在 Eagle 中全選", "similarTo": "與「{name}」相似", "query": "「{q}」" },
+  "card": { "select": "在 Eagle 中選取 {name}", "findMore": "找與 {name} 相似的", "similar": "相似度 {pct}" },
+  "back": "回到上一次搜尋",
+  "settings": {
+    "title": "設定", "open": "設定", "addressLabel": "搜尋服務位址（僅限本機）", "address": "搜尋服務位址",
+    "save": "儲存", "saved": "已儲存。", "service": "服務", "check": "檢查", "checking": "檢查中", "checked": "已檢查",
+    "glassTitle": "玻璃折射", "glassHint": "捲動卡頓時可關閉。霧面與顏色保留。"
+  }
+}

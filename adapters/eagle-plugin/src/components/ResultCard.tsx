@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { Button } from "glisse";
 import { percent, type JoinedHit } from "@/lib/api";
 import { icon } from "@/components/icons";
+import { t } from "@/lib/translate";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -28,7 +29,7 @@ export function ResultCard({ hit, index, selected, onPick, onSimilar }: Props) {
             <button
                 type="button"
                 className="flex w-full cursor-pointer flex-col text-left"
-                aria-label={`Select ${hit.name} in Eagle`}
+                aria-label={t("card.select", { name: hit.name })}
                 onClick={() => onPick(hit.id)}
             >
                 <img
@@ -40,14 +41,14 @@ export function ResultCard({ hit, index, selected, onPick, onSimilar }: Props) {
                 />
                 <span className="block min-w-0 px-2.5 pt-1.5 pb-2">
                     <span className="block truncate text-xs" title={hit.name}>{hit.name}</span>
-                    <span className="block text-[11px] text-muted-foreground">{percent(hit.score)} similar</span>
+                    <span className="block text-[11px] text-muted-foreground">{t("card.similar", { pct: percent(hit.score) })}</span>
                 </span>
             </button>
             <div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                 <Button
                     size="sm"
                     icon={icon("similar")}
-                    aria-label={`Find more like ${hit.name}`}
+                    aria-label={t("card.findMore", { name: hit.name })}
                     onClick={() => onSimilar(hit.id, hit.name)}
                 />
             </div>

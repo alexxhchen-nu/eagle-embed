@@ -36,3 +36,13 @@ test("manifest.json and the logo are in the plugin folder and the manifest point
     assert.equal(manifest.main.url, "index.html");
     assert.ok(fs.existsSync(path.join(dist, "logo.png")));
 });
+
+test("Eagle's _locales folder ships every language and the manifest names them", () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(dist, "manifest.json"), "utf8"));
+    assert.equal(manifest.name, "{{manifest.app.name}}");
+    for (const l of manifest.languages) {
+        const d = JSON.parse(fs.readFileSync(path.join(dist, "_locales", l + ".json"), "utf8"));
+        assert.ok(d.manifest.app.name, l);
+    }
+    assert.ok(manifest.languages.includes(manifest.fallbackLanguage));
+});

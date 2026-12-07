@@ -1,0 +1,23 @@
+{
+  "manifest": { "app": { "name": "セマンティック検索" } },
+  "search": { "label": "説明でライブラリを検索", "placeholder": "探したい画像を説明してください（どの言語でも可）", "clear": "クリア" },
+  "idle": { "title": "探している画像を説明してください", "hint": "どの言語でも使えます。結果の「似た画像を探す」も使えます。" },
+  "loading": { "label": "検索中…" },
+  "status": {
+    "checking": "確認中", "ok": "{n} 件インデックス済み", "empty": "未インデックス", "down": "オフライン",
+    "detail": "{model} @ {dim}、{n} 枚の画像をインデックス済み", "eagleDown": "（Eagle API に接続できません）", "checkingDetail": "検索サービスを確認しています"
+  },
+  "empty": { "nothing": "見つかりませんでした。", "gone": "一致した画像はライブラリにありません。`eagle_embed.py index` を実行して更新してください。" },
+  "error": {
+    "unreachable": "検索サービスが {base} で動作していません。起動：uv run --script eagle_embed.py serve",
+    "badAddress": "このコンピューターのアドレスを入力してください（例：http://127.0.0.1:8737）", "problem": "問題が発生しました"
+  },
+  "results": { "selectAll": "Eagle ですべて選択", "similarTo": "「{name}」に似た画像", "query": "「{q}」" },
+  "card": { "select": "Eagle で {name} を選択", "findMore": "{name} に似た画像を探す", "similar": "類似度 {pct}" },
+  "back": "前の検索に戻る",
+  "settings": {
+    "title": "設定", "open": "設定", "addressLabel": "検索サービスのアドレス（このコンピューターのみ）", "address": "検索サービスのアドレス",
+    "save": "保存", "saved": "保存しました。", "service": "サービス", "check": "確認", "checking": "確認中", "checked": "確認済み",
+    "glassTitle": "ガラスの屈折", "glassHint": "スクロールが重いときはオフに。ぼかしと色は残ります。"
+  }
+}

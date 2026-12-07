@@ -29,10 +29,10 @@ body {
         var(--background);
 }
 
-/* Glisse wraps every toolbar entry in a slot that does not grow; let the search slot take the free width. */
-.lg-toolbar-slot:has(> .search-form) { flex: 1 1 auto; min-width: 0; }
-.search-form { width: 100%; }
 .search-form .lg-input { max-width: none; width: 100%; }
+.field-clear { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted-foreground); cursor: pointer; }
+.field-clear:hover { color: var(--foreground); }
+.field-clear svg { width: 14px; height: 14px; }
 
 /* The scroll view must be bounded by the window, or it grows with its content and never scrolls. */
 .lg-scroll-area, .lg-scroll-view { height: 100%; }
