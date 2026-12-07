@@ -108,9 +108,12 @@ dialog.lg-modal .setting-hint { color: var(--ink-70); }
 @media (min-width: 700px) { .result-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .result-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
-/* Settings controls in the accent colour instead of white. The knob is warm amber when on, cool grey when off. */
-.lg-thumb-face { background: #c4ccdc !important; }
-.lg-switch[aria-checked="true"] .lg-thumb-face { background: #ffd666 !important; }
+/* Settings switch, drawn like the Check button: outlined in the accent, a soft accent fill when on, an accent knob. No white. */
+dialog.lg-modal .lg-switch-track { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--accent-line); }
+dialog.lg-modal .lg-switch-fill { background: var(--accent-soft-hover) !important; box-shadow: inset 0 0 0 1.5px var(--accent-ring); border-radius: 999px; }
+dialog.lg-modal .lg-thumb-face { background: transparent !important; box-shadow: inset 0 0 0 2px var(--accent-line); border-radius: 999px; }
+dialog.lg-modal .lg-switch[aria-checked="true"] .lg-thumb-face { background: var(--accent-ring) !important; box-shadow: none; }
+dialog.lg-modal .lg-switch-thumb { box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .check-btn { color: var(--accent-ring) !important; border-color: var(--accent-line) !important; background: var(--accent-soft) !important; }
 .check-btn:hover { background: var(--accent-soft-hover) !important; }
 :root:not(.dark) .check-btn { color: #1d4ed8 !important; }
