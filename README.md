@@ -8,8 +8,8 @@
 
 <p align="center">
   <a href="https://github.com/alexxhchen-nu/eagle-embed/releases/latest"><img src="assets/readme/icons/dots/download.svg" height="18" alt=""> <b>下载</b></a> &nbsp;·&nbsp;
-  <a href="#-安装"><img src="assets/readme/icons/kubai/settings.svg" height="18" alt=""> 安装</a> &nbsp;·&nbsp;
-  <a href="#-你的数据"><img src="assets/readme/icons/dots/shield.svg" height="18" alt=""> 你的数据</a> &nbsp;·&nbsp;
+  <a href="#install"><img src="assets/readme/icons/kubai/settings.svg" height="18" alt=""> 安装</a> &nbsp;·&nbsp;
+  <a href="#data"><img src="assets/readme/icons/dots/shield.svg" height="18" alt=""> 你的数据</a> &nbsp;·&nbsp;
   <a href="docs/DESIGN.md"><img src="assets/readme/icons/dots/doc.svg" height="18" alt=""> 设计文档</a> &nbsp;·&nbsp;
   <a href="LICENSE">MIT</a>
 </p>
@@ -33,6 +33,7 @@
 
 🧠 模型由你选：**Gemini Embedding 2**（默认）或 **Jina**，用你自己的 API 密钥，也可以换成你自己的网关地址。在插件的"设置"里或配置文件里都能切换。
 
+<a id="install"></a>
 ## <img src="assets/readme/icons/kubai/settings.svg" height="28" alt=""> 📦 安装
 
 你需要：Windows、正在运行的 Eagle 4、[uv](https://docs.astral.sh/uv/)，以及一个 [Google AI Studio](https://aistudio.google.com/apikey) 或 [Jina](https://jina.ai/embeddings/) 的 API 密钥。
@@ -101,6 +102,7 @@ uv run --script eagle_embed.py like <图片 id 或名称的一部分>
 
 两种切换方式，都会写入 `~/.config/eagle-embed/config.toml`：编辑文件后在插件设置里点"从文件重新加载"；或者用"设置 > 嵌入模型"表单（服务商、模型、维度、接口地址、密钥变量名和密钥本身，带"测试"按钮）。一个数据库只存一种嵌入空间，所以换模型后要重新运行 `index`，在那之前搜索会提示没有索引。
 
+<a id="data"></a>
 ## <img src="assets/readme/icons/dots/shield.svg" height="28" alt=""> 🛡️ 你的数据
 
 - 📤 运行 `index` 时，每张图**只发送一次**，而且是**缩略图（长边 1024 像素）**，发给你选的嵌入服务商。**原图永远不会离开你的电脑。** 搜索时你输入的文字也会发给该服务商。

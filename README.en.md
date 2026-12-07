@@ -8,8 +8,8 @@
 
 <p align="center">
   <a href="https://github.com/alexxhchen-nu/eagle-embed/releases/latest"><img src="assets/readme/icons/dots/download.svg" height="18" alt=""> <b>Download</b></a> &nbsp;·&nbsp;
-  <a href="#-install"><img src="assets/readme/icons/kubai/settings.svg" height="18" alt=""> Install</a> &nbsp;·&nbsp;
-  <a href="#-your-data"><img src="assets/readme/icons/dots/shield.svg" height="18" alt=""> Your data</a> &nbsp;·&nbsp;
+  <a href="#install"><img src="assets/readme/icons/kubai/settings.svg" height="18" alt=""> Install</a> &nbsp;·&nbsp;
+  <a href="#data"><img src="assets/readme/icons/dots/shield.svg" height="18" alt=""> Your data</a> &nbsp;·&nbsp;
   <a href="docs/DESIGN.md"><img src="assets/readme/icons/dots/doc.svg" height="18" alt=""> Design</a> &nbsp;·&nbsp;
   <a href="LICENSE">MIT</a>
 </p>
@@ -33,6 +33,7 @@
 
 🧠 You pick the model, **Gemini Embedding 2** (default) or **Jina**, with your own API key and, if you like, your own gateway URL. Switch it in the plugin's Settings or in a config file.
 
+<a id="install"></a>
 ## <img src="assets/readme/icons/kubai/settings.svg" height="28" alt=""> 📦 Install
 
 You need Windows, Eagle 4 (running), [uv](https://docs.astral.sh/uv/), and an API key from [Google AI Studio](https://aistudio.google.com/apikey) or [Jina](https://jina.ai/embeddings/).
@@ -101,6 +102,7 @@ Search is an exact dot product over every stored vector. At library scale that i
 
 Two ways to change it, both writing `~/.config/eagle-embed/config.toml`: edit the file and press **Reload from file** in the plugin's Settings, or use **Settings > Embedding model** (provider, model, dimension, base URL, key variable and the key itself, with a Test button). One database holds one embedding space, so after changing the model run `index` again; until then search says nothing is indexed.
 
+<a id="data"></a>
 ## <img src="assets/readme/icons/dots/shield.svg" height="28" alt=""> 🛡️ Your data
 
 - 📤 Each image is sent **once**, as a **thumbnail (longest side 1024 px)**, to the embedding provider you chose, when you run `index`. **Originals never leave your PC.** Your search text is sent when you search.
