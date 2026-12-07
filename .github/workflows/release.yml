@@ -1,0 +1,56 @@
+# Builds and publishes the release files. Flow Launcher's plugin store requires an automated build and release workflow,
+# and picks the plugin up from the zip this attaches to the GitHub release (see docs/store-listing.md for Eagle's side).
+#
+#   git tag v0.1.1 && git push origin v0.1.1      # after bumping the version in both plugin manifests
+#
+# "Run workflow" (workflow_dispatch) rebuilds the release named by the version in plugin.json and replaces its files.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: adapters/flow-launcher/go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Version must match the tag
+        shell: pwsh
+        run: |
+          $ver = (Get-Content adapters/flow-launcher/plugin.json -Raw | ConvertFrom-Json).Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$ver") { throw "tag $env:GITHUB_REF_NAME does not match plugin.json version $ver" }
+          "VERSION=$ver" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Test, build and inspect both packages
+        shell: pwsh
+        run: ./ops/package-release.ps1
+
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v$env:VERSION"
+          $files = Get-ChildItem release -File | ForEach-Object { $_.FullName }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag @files --clobber }
+          else { gh release create $tag @files --title "$tag" --notes-file "docs/release-notes-$tag.md" --verify-tag }
+          if ($LASTEXITCODE) { throw 'publishing failed' }
