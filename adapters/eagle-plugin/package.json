@@ -7,5 +7,28 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vite build && node --test test/"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "@ui-sdk/core": "0.1.0-beta.23",
+    "@ui-sdk/react": "0.1.0-beta.23",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "glisse": "^1.0.2",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
   }
 }

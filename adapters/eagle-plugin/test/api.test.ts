@@ -1,12 +1,9 @@
-// Run: node --test adapters/eagle-plugin/test
+// Run: pnpm test (from adapters/eagle-plugin)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
+import * as API from "../src/lib/api.ts";
 
-const require = createRequire(import.meta.url);
-const API = require("../js/api.js");
-
-const reply = (status, body) => () =>
+const reply = (status: number, body?: unknown) => () =>
     Promise.resolve({ status, json: () => (body === undefined ? Promise.reject(new Error("not json")) : Promise.resolve(body)) });
 
 test("normalizeBase accepts loopback addresses and keeps only the origin", () => {
@@ -28,13 +25,13 @@ test("urls encode user text, including Chinese and reserved characters", () => {
 });
 
 test("call returns the body on success", async () => {
-    const r = await API.call(reply(200, { results: [{ id: "a", name: "n", score: 0.5 }] }), "u");
+    const r = await API.call<{ results: { id: string }[] }>(reply(200, { results: [{ id: "a", name: "n", score: 0.5 }] }), "u");
     assert.equal(r.ok, true);
-    assert.equal(r.body.results[0].id, "a");
+    assert.equal(r.body!.results[0].id, "a");
 });
 
 test("call explains each documented error status", async () => {
-    const cases = [
+    const cases: Array<[number, unknown, RegExp]> = [
         [400, { error: "missing parameter 'q'" }, /missing parameter/],
         [404, { error: "no item matches 'x'" }, /no item matches/],
         [409, { error: "27 items match 'poster'", matches: [] }, /27 items match/],
@@ -61,10 +58,10 @@ test("call never throws: unreachable service, synchronous throw, non-JSON reply"
 });
 
 test("explain tells the user how to start the service when it is unreachable", () => {
-    const msg = API.explain({ ok: false, status: 0, message: "unreachable" }, "http://127.0.0.1:8737");
+    const msg = API.explain({ ok: false, status: 0, body: null, message: "unreachable" }, "http://127.0.0.1:8737");
     assert.match(msg, /not running at http:\/\/127\.0\.0\.1:8737/);
     assert.match(msg, /eagle_embed\.py serve/);
-    assert.equal(API.explain({ ok: false, status: 400, message: "bad" }, "x"), "bad");
+    assert.equal(API.explain({ ok: false, status: 400, body: null, message: "bad" }, "x"), "bad");
 });
 
 test("joinHits keeps the service's order, drops items Eagle no longer has, prefers Eagle's current name", () => {
@@ -73,12 +70,12 @@ test("joinHits keeps the service's order, drops items Eagle no longer has, prefe
         { id: "gone", name: "gone", score: 0.8 },
         { id: "a", name: "old-a", score: 0.7 },
     ];
-    const items = [
+    const items: Array<API.EagleItem | null> = [
         { id: "a", name: "new-a", thumbnailURL: "file:///a.png" },
         null,
         { id: "c", name: "", thumbnailURL: "file:///c.png" },
     ];
-    assert.deepEqual(API.joinHits(hits, items), [
+    assert.deepEqual(API.joinHits(hits, items as API.EagleItem[]), [
         { id: "c", name: "old-c", score: 0.9, thumbnailURL: "file:///c.png" },
         { id: "a", name: "new-a", score: 0.7, thumbnailURL: "file:///a.png" },
     ]);
@@ -92,18 +89,18 @@ test("percent rounds and clamps", () => {
 });
 
 test("debounce runs once with the last arguments, and cancel stops it", () => {
-    const pending = [];
+    const pending: Array<(() => void) | null> = [];
     const timers = {
-        setTimeout: (fn) => { pending.push(fn); return pending.length; },
-        clearTimeout: (id) => { pending[id - 1] = null; },
+        setTimeout: (fn: () => void) => { pending.push(fn); return pending.length; },
+        clearTimeout: (id: unknown) => { pending[(id as number) - 1] = null; },
     };
-    const seen = [];
-    const d = API.debounce((x) => seen.push(x), 100, timers);
+    const seen: string[] = [];
+    const d = API.debounce((x: string) => { seen.push(x); }, 100, timers);
     d("a"); d("b"); d("c");
-    pending.filter(Boolean).forEach((f) => f());
+    pending.forEach((f) => f?.());
     assert.deepEqual(seen, ["c"]);
     pending.length = 0; // a fresh timer list for the second half
     d("x"); d.cancel();
-    pending.filter(Boolean).forEach((f) => f());
+    pending.forEach((f) => f?.());
     assert.deepEqual(seen, ["c"]);
 });

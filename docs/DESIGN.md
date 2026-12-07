@@ -110,7 +110,7 @@ skills/eagle-organize/             copy of the tagging/renaming organizer + watc
 ops/                               scheduled-task registration                               (copied)
 assets/ai-action/                  Eagle AI Action template                                  (copied)
 adapters/flow-launcher/            plugin.json, plugin.go (Go, one exe), tests, Images/      (built)
-adapters/eagle-plugin/             own manifest.json, index.html, css/, js/, test/            (built)
+adapters/eagle-plugin/             Vite + React app: public/manifest.json, src/, test/; Eagle loads dist/   (built)
 docs/
 ```
 
@@ -121,7 +121,7 @@ docs/
 | Installed in | `%APPDATA%\FlowLauncher\Plugins\<folder>` (the `userdata` command opens it) | Eagle's plugin menu, created via Developer Options |
 | Talks to | `serve` over HTTP, standard library only | `serve` over HTTP with `fetch`; Eagle through `eagle.item` |
 | Opens a result with | `eagle://item/<id>` | `eagle.item.select([id])` |
-| Own install script | `ops/install-flow-plugin.ps1` (built: runs the Go tests, builds the exe, copies it into Flow's Plugins folder) | `ops/install-eagle-plugin.ps1` (built: links the folder into Eagle's Plugins folder) |
+| Own install script | `ops/install-flow-plugin.ps1` (built: runs the Go tests, builds the exe, copies it into Flow's Plugins folder) | `ops/install-eagle-plugin.ps1` (built: builds, then links dist/ into Eagle's Plugins folder) |
 
 They are separate setups because every row differs, and a change to one cannot break the other.
 They stay in one repository so the contract and the core change together. If the Flow plugin is ever
