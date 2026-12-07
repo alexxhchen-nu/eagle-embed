@@ -1,0 +1,5 @@
+Subject for the hero (generated with Gemini gemini-3.1-flash-image through generate-subject.py, 4:3, then keyed out of the magenta):
+
+A loose fan of six printed design posters and colour swatch cards seen from slightly above, overlapping and slightly rotated, each with a different abstract soft gradient artwork (peach, mint, lilac, sky blue, rose, sunny yellow). No text, no letters, no logos anywhere. Matte paper with subtle thickness and a soft contact shadow, soft diffuse daylight from the upper left, clean product photography. The whole cluster is centered with generous empty margin on all four sides. The background is one perfectly flat solid pure magenta colour #ff00ff with no gradient, no floor, no texture, no vignette.
+
+Layout: assets/readme/source/hero-layout.svg (the dot-matrix magnifier and all text are SVG). Render: ops/render-hero.js -> assets/readme/hero.png.
