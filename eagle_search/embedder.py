@@ -19,7 +19,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from .config import SECRETS, EmbedSettings, read_secret
+from .config import EmbedSettings, read_secret, secrets_path
 from .http import HttpError, request_json
 from .types import EmbedderError, Vector
 
@@ -38,16 +38,18 @@ def _unit(values: Any) -> Vector:
     return v / n if n else v  # providers normalise already; this makes it exact
 
 
-def _key(cfg: EmbedSettings) -> str:
-    key = read_secret(cfg.api_key_env)
+def _key(cfg: EmbedSettings, given: str | None) -> str:
+    """`given` (a key supplied by the caller, used by the settings test) or the one `api_key_env` names."""
+    key = given or read_secret(cfg.api_key_env)
     if not key:
-        raise EmbedderError(f"{cfg.api_key_env} is missing: set it in the environment or in {SECRETS}")
+        raise EmbedderError(f"{cfg.api_key_env} is missing: set it in the environment or in {secrets_path()}")
     return key
 
 
 class GeminiEmbedder:
-    def __init__(self, cfg: EmbedSettings):
+    def __init__(self, cfg: EmbedSettings, api_key: str | None = None):
         self._cfg = cfg
+        self._api_key = api_key
         self.name = cfg.model
         self.dim = cfg.dim
 
@@ -60,7 +62,7 @@ class GeminiEmbedder:
             out = request_json(
                 f"{self._cfg.base_url}/models/{self.name}:batchEmbedContents",
                 {"requests": reqs},
-                {"x-goog-api-key": _key(self._cfg)},
+                {"x-goog-api-key": _key(self._cfg, self._api_key)},
             )
         except HttpError as e:
             raise EmbedderError(str(e)) from e
@@ -82,8 +84,9 @@ class GeminiEmbedder:
 class JinaEmbedder:
     """POST {base_url}/embeddings. `model` selects the request shape; images go in as {"image": <base64>}."""
 
-    def __init__(self, cfg: EmbedSettings):
+    def __init__(self, cfg: EmbedSettings, api_key: str | None = None):
         self._cfg = cfg
+        self._api_key = api_key
         self.name = cfg.model
         self.dim = cfg.dim
 
@@ -106,7 +109,7 @@ class JinaEmbedder:
             out = request_json(
                 f"{self._cfg.base_url}/embeddings",
                 body,
-                {"Authorization": f"Bearer {_key(self._cfg)}"},
+                {"Authorization": f"Bearer {_key(self._cfg, self._api_key)}"},
             )
         except HttpError as e:
             raise EmbedderError(str(e)) from e
@@ -123,9 +126,10 @@ class JinaEmbedder:
         return self._embed([{"text": text}], "query")[0]
 
 
-def make_embedder(cfg: EmbedSettings) -> Embedder:
+def make_embedder(cfg: EmbedSettings, api_key: str | None = None) -> Embedder:
+    """`api_key` overrides the lookup through `cfg.api_key_env` (the settings test uses a key that is not stored)."""
     if cfg.provider == "gemini":
-        return GeminiEmbedder(cfg)
+        return GeminiEmbedder(cfg, api_key)
     if cfg.provider == "jina":
-        return JinaEmbedder(cfg)
+        return JinaEmbedder(cfg, api_key)
     raise EmbedderError(f"unknown provider {cfg.provider!r}")

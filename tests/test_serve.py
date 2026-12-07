@@ -176,11 +176,12 @@ def test_http_json_cors_and_non_ascii_query():
         assert emb.query_calls == ["复古海报"]  # decoded correctly end to end
 
 
-def test_http_options_is_204_and_writes_are_405():
+def test_http_options_is_204_and_writes_are_405_without_a_settings_api():
     svc, *_ = build()
     with running(svc) as base:
         status, headers, _ = fetch(f"{base}/search", "OPTIONS")
-        assert status == 204 and "GET" in headers["Access-Control-Allow-Methods"]
+        assert status == 204 and headers["Access-Control-Allow-Methods"] == "GET, POST, PUT, OPTIONS"
+        assert headers["Access-Control-Allow-Headers"] == "Content-Type, X-Embed-Token"
         for method in ("POST", "PUT", "DELETE"):
             assert fetch(f"{base}/search?q=x", method)[0] == 405
 

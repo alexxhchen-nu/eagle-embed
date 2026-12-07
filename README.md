@@ -12,7 +12,7 @@ uv run --script eagle_embed.py like <item id | name part> -k 20
 uv run --script eagle_embed.py stats
 uv run --script eagle_embed.py config                   # show the effective settings (never prints keys)
 uv run --script eagle_embed.py check                    # live self-test of the provider, model and key (~3 embeddings)
-uv run --script eagle_embed.py serve                    # local HTTP interface on 127.0.0.1:8737 for plugins and agents
+uv run --script eagle_embed.py serve                    # local HTTP interface on 127.0.0.1:8737 for plugins and agents (search, and model settings behind a token)
 ```
 
 ## How it works
@@ -41,9 +41,12 @@ Flow Launcher plugin (keyword `es`, e.g. `es 复古海报`, `es like taigu`): `p
 
 Start `serve` at logon (both plugins need it): `pwsh -NoProfile -File ops\eagle-embed-serve-task.ps1`.
 
-**Switching the embedding model.** The plugins hold no model setting; they ask `serve`, which uses the core settings. To switch: edit `~/.config/eagle-embed/config.toml` (provider, model, dim, base_url, api_key_env), run `uv run --script eagle_embed.py check`, run `index` (re-embeds every image; the old vectors stay until then), then restart `serve` (`Stop-ScheduledTask eagle-embed-serve; Start-ScheduledTask eagle-embed-serve`). The Eagle plugin's status dot tooltip shows the model in use.
+**Switching the embedding model.** Two ways, both write `~/.config/eagle-embed/config.toml`:
+(1) edit that file (provider, model, dim, base_url, api_key_env), then press "Reload from file" in the Eagle plugin's Settings, or restart `serve`;
+(2) use the Eagle plugin's Settings > Model form (provider, model, dimension, base URL, key variable, and the key itself, which goes to `~/.config/mise/secrets.env`, never to the config file), with a Test button that embeds three samples before you save. Saving applies at once, no restart.
+Either way, then run `uv run --script eagle_embed.py index` (re-embeds every image; until it finishes, search says "Not indexed" for the new model). `uv run --script eagle_embed.py check` is the same self-test as the Test button. Values forced by an `EAGLE_EMBED_*` environment variable cannot be changed from the form. The status dot tooltip shows the model in use.
 
-`serve` endpoints: `GET /health`, `GET /search?q=&k=`, `GET /like?id=&k=` (JSON, read-only, loopback only; see `docs/DESIGN.md` section 4).
+`serve` endpoints: `GET /health`, `GET /search?q=&k=`, `GET /like?id=&k=` (JSON, read-only, no token), and the settings routes `GET/PUT /config`, `POST /config/test`, `POST /config/reload`, which need the `X-Embed-Token` header (the token is created in `~/.config/eagle-embed/serve.token` when `serve` first starts). Loopback only; see `docs/DESIGN.md` section 4.
 
 ## Automatic indexing
 

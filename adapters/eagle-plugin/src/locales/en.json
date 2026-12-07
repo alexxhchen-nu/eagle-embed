@@ -1,7 +1,7 @@
 {
   "manifest": {
     "app": {
-      "name": "Semantic Search"
+      "name": "Embed Search"
     }
   },
   "search": {
@@ -63,5 +63,58 @@
     "glassHint": "Turn off if scrolling feels slow. Frost and colour stay.",
     "on": "On",
     "off": "Off"
+  },
+  "model": {
+    "title": "Embedding model",
+    "mode": "Where the model is set",
+    "modeFile": "Config file",
+    "modePlugin": "In plugin",
+    "provider": "Provider",
+    "model": "Model",
+    "dim": "Dimension",
+    "dimRange": "Allowed: {min}–{max}",
+    "baseUrl": "Base URL",
+    "keyEnv": "API key variable",
+    "key": "API key",
+    "source": {
+      "env": "env",
+      "file": "file",
+      "default": "default"
+    },
+    "keyFound": "key found",
+    "keyNone": "no key found",
+    "keySaved": "Key saved. Leave blank to keep it, or type a new one to replace it.",
+    "keyMissing": "No key found for {name}. Type it here and it is saved to {path}.",
+    "keyWhere": "The key is written to {path}, never to the config file.",
+    "token": "Access token",
+    "tokenHint": "Paste the contents of {path}. This window cannot read the file itself.",
+    "tokenWrong": "The access token is missing or wrong. It is the content of {path}.",
+    "configPath": "Config file",
+    "fileHint": "To change the model, edit this file and reload. Environment variables win over the file.",
+    "reload": "Reload from file",
+    "reloading": "Reloading",
+    "reloaded": "Reloaded",
+    "running": "Running {model} @ {dim}, {n} images indexed",
+    "test": "Test",
+    "testOk": "Test passed",
+    "testFail": "Test failed",
+    "testHint": "Test makes 3 embedding calls with these values. Nothing is saved.",
+    "save": "Save model",
+    "saved": "Saved. The service now uses {model} @ {dim}.",
+    "reindexTitle": "Re-index needed",
+    "reindexBody": "No image is embedded with {model} @ {dim} yet, so search shows “Not indexed” until you run:",
+    "reindexCost": "This re-embeds every image and costs API calls.",
+    "locked": "Set by {name}. Unset it to change it here.",
+    "loading": "Loading the model settings…",
+    "retry": "Try again",
+    "err": {
+      "provider": "Choose a provider.",
+      "model": "This provider does not support that model.",
+      "dimInt": "Enter a whole number.",
+      "dimRange": "This model allows {min}–{max}.",
+      "keyEnv": "A variable name like GEMINI_API_KEY (capitals, digits, underscores).",
+      "url": "Start with http:// or https://.",
+      "locked": "Set by the environment, so it cannot change here."
+    }
   }
 }

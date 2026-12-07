@@ -1,7 +1,7 @@
 {
   "manifest": {
     "app": {
-      "name": "語意搜尋"
+      "name": "向量搜圖"
     }
   },
   "search": {
@@ -63,5 +63,58 @@
     "glassHint": "捲動卡頓時可關閉。霧面與顏色保留。",
     "on": "開",
     "off": "關"
+  },
+  "model": {
+    "title": "嵌入模型",
+    "mode": "模型的設定位置",
+    "modeFile": "設定檔",
+    "modePlugin": "外掛內",
+    "provider": "服務商",
+    "model": "模型",
+    "dim": "維度",
+    "dimRange": "允許範圍：{min}–{max}",
+    "baseUrl": "介面位址",
+    "keyEnv": "金鑰變數名稱",
+    "key": "API 金鑰",
+    "source": {
+      "env": "環境變數",
+      "file": "檔案",
+      "default": "預設"
+    },
+    "keyFound": "已有金鑰",
+    "keyNone": "找不到金鑰",
+    "keySaved": "金鑰已儲存。留空則維持不變，輸入新金鑰則取代。",
+    "keyMissing": "找不到 {name} 的金鑰。在此輸入，會儲存到 {path}。",
+    "keyWhere": "金鑰會寫入 {path}，不會寫進設定檔。",
+    "token": "存取權杖",
+    "tokenHint": "貼上 {path} 的內容。此視窗無法自行讀取該檔案。",
+    "tokenWrong": "存取權杖缺失或不正確。它是 {path} 的內容。",
+    "configPath": "設定檔",
+    "fileHint": "要更換模型，請編輯此檔案後重新載入。環境變數優先於檔案。",
+    "reload": "從檔案重新載入",
+    "reloading": "載入中",
+    "reloaded": "已重新載入",
+    "running": "正在使用 {model} @ {dim}，已索引 {n} 張圖片",
+    "test": "測試",
+    "testOk": "測試通過",
+    "testFail": "測試失敗",
+    "testHint": "測試會用這些設定呼叫 3 次嵌入，不會儲存任何內容。",
+    "save": "儲存模型",
+    "saved": "已儲存。服務現在使用 {model} @ {dim}。",
+    "reindexTitle": "需要重新索引",
+    "reindexBody": "還沒有圖片用 {model} @ {dim} 嵌入，執行下面的指令之前，搜尋會顯示「未索引」：",
+    "reindexCost": "這會重新嵌入每一張圖片，並產生 API 呼叫費用。",
+    "locked": "由 {name} 設定。取消該變數後才能在此修改。",
+    "loading": "正在讀取模型設定…",
+    "retry": "重試",
+    "err": {
+      "provider": "請選擇服務商。",
+      "model": "該服務商不支援這個模型。",
+      "dimInt": "請輸入整數。",
+      "dimRange": "此模型允許 {min}–{max}。",
+      "keyEnv": "請填變數名稱，如 GEMINI_API_KEY（大寫字母、數字、底線）。",
+      "url": "請以 http:// 或 https:// 開頭。",
+      "locked": "由環境變數設定，無法在此修改。"
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Input, Modal, Switch } from "glisse";
 import { RefreshButton } from "@/components/motion/refresh-button";
+import { ModelSettings } from "@/components/ModelSettings";
 import { applyGlassBend, loadGlassBend } from "@/lib/host";
 import { t } from "@/lib/translate";
 import type { HealthState } from "@/lib/useSearch";
@@ -50,6 +51,8 @@ export function SettingsModal({ open, onOpenChange, base, health, onSave, onChec
                         </div>
                         <RefreshButton className="check-btn" onRefresh={onCheck} labels={{ refresh: t("settings.check"), refreshing: t("settings.checking"), updated: t("settings.checked") }} />
                     </section>
+
+                    <ModelSettings open={open} base={base} onChanged={onCheck} />
 
                     <section className="flex items-center justify-between gap-3">
                         <div>

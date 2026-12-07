@@ -1,7 +1,7 @@
 {
   "manifest": {
     "app": {
-      "name": "语义搜索"
+      "name": "向量搜图"
     }
   },
   "search": {
@@ -63,5 +63,58 @@
     "glassHint": "滚动卡顿时可关闭。磨砂和颜色保留。",
     "on": "开",
     "off": "关"
+  },
+  "model": {
+    "title": "嵌入模型",
+    "mode": "模型的设置位置",
+    "modeFile": "配置文件",
+    "modePlugin": "插件内",
+    "provider": "服务商",
+    "model": "模型",
+    "dim": "维度",
+    "dimRange": "允许范围：{min}–{max}",
+    "baseUrl": "接口地址",
+    "keyEnv": "密钥变量名",
+    "key": "API 密钥",
+    "source": {
+      "env": "环境变量",
+      "file": "文件",
+      "default": "默认"
+    },
+    "keyFound": "已有密钥",
+    "keyNone": "未找到密钥",
+    "keySaved": "密钥已保存。留空则保持不变，输入新密钥则替换。",
+    "keyMissing": "没有找到 {name} 的密钥。在此输入，会保存到 {path}。",
+    "keyWhere": "密钥会写入 {path}，不会写进配置文件。",
+    "token": "访问令牌",
+    "tokenHint": "粘贴 {path} 的内容。此窗口无法自行读取该文件。",
+    "tokenWrong": "访问令牌缺失或不正确。它是 {path} 的内容。",
+    "configPath": "配置文件",
+    "fileHint": "要更换模型，请编辑此文件后重新加载。环境变量优先于文件。",
+    "reload": "从文件重新加载",
+    "reloading": "加载中",
+    "reloaded": "已重新加载",
+    "running": "正在使用 {model} @ {dim}，已索引 {n} 张图片",
+    "test": "测试",
+    "testOk": "测试通过",
+    "testFail": "测试失败",
+    "testHint": "测试会用这些设置调用 3 次嵌入，不会保存任何内容。",
+    "save": "保存模型",
+    "saved": "已保存。服务现在使用 {model} @ {dim}。",
+    "reindexTitle": "需要重新索引",
+    "reindexBody": "还没有图片用 {model} @ {dim} 嵌入，运行下面的命令之前，搜索会显示“未索引”：",
+    "reindexCost": "这会重新嵌入每一张图片，并产生 API 调用费用。",
+    "locked": "由 {name} 设定。取消该变量后才能在此修改。",
+    "loading": "正在读取模型设置…",
+    "retry": "重试",
+    "err": {
+      "provider": "请选择服务商。",
+      "model": "该服务商不支持这个模型。",
+      "dimInt": "请输入整数。",
+      "dimRange": "此模型允许 {min}–{max}。",
+      "keyEnv": "请填变量名，如 GEMINI_API_KEY（大写字母、数字、下划线）。",
+      "url": "请以 http:// 或 https:// 开头。",
+      "locked": "由环境变量设定，无法在此修改。"
+    }
   }
 }

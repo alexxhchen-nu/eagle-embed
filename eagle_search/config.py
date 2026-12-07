@@ -18,7 +18,10 @@ Config file: ~/.config/eagle-embed/config.toml (override the path with EAGLE_EMB
     port = 8737
 
 API keys are never read from this file. The file names a variable (`api_key_env`); the key comes from
-that environment variable or from a `NAME=value` line in ~/.config/mise/secrets.env.
+that environment variable or from a `NAME=value` line in ~/.config/mise/secrets.env
+(override the path with EAGLE_EMBED_SECRETS).
+
+The Eagle plugin edits the same [embed] section through `serve` (see settings_api.py); both ways write this file.
 
 One database holds one embedding space. Changing provider, model or dim makes the index look empty
 until `index` rebuilds it (every image is embedded again); old vectors stay until then.
@@ -35,6 +38,7 @@ from typing import Any
 
 CONFIG_PATH = Path.home() / ".config/eagle-embed/config.toml"
 SECRETS = Path.home() / ".config/mise/secrets.env"
+TOKEN_PATH = Path.home() / ".config/eagle-embed/serve.token"
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 
 # What each provider needs by default, and what every supported model accepts.
@@ -62,6 +66,16 @@ MODEL_DIMS: dict[tuple[str, str], tuple[int, int]] = {
 }
 
 
+# [embed] field -> the environment variable that overrides it (and so locks it against edits through `serve`)
+EMBED_ENV = {
+    "provider": "EAGLE_EMBED_PROVIDER",
+    "model": "EAGLE_EMBED_MODEL",
+    "dim": "EAGLE_EMBED_DIM",
+    "base_url": "EAGLE_EMBED_BASE_URL",
+    "api_key_env": "EAGLE_EMBED_API_KEY_ENV",
+}
+
+
 class ConfigError(Exception):
     pass
 
@@ -84,9 +98,26 @@ class Settings:
     port: int
 
 
-def read_secret(name: str, env: Mapping[str, str] | None = None, secrets: Path = SECRETS) -> str | None:
-    """The value of `name` from the environment, else from `secrets`; None when missing or a placeholder."""
+def config_path(env: Mapping[str, str] | None = None) -> Path:
     env = os.environ if env is None else env
+    return Path(env.get("EAGLE_EMBED_CONFIG") or CONFIG_PATH)
+
+
+def secrets_path(env: Mapping[str, str] | None = None) -> Path:
+    env = os.environ if env is None else env
+    return Path(env.get("EAGLE_EMBED_SECRETS") or SECRETS)
+
+
+def token_path(env: Mapping[str, str] | None = None) -> Path:
+    env = os.environ if env is None else env
+    return Path(env.get("EAGLE_EMBED_TOKEN_FILE") or TOKEN_PATH)
+
+
+def read_secret(name: str, env: Mapping[str, str] | None = None, secrets: Path | None = None) -> str | None:
+    """The value of `name` from the environment, else from `secrets` (default: EAGLE_EMBED_SECRETS or SECRETS);
+    None when missing or a placeholder."""
+    env = os.environ if env is None else env
+    secrets = secrets or secrets_path(env)
     value = env.get(name, "").strip()
     if not value and secrets.exists():
         m = re.search(rf"^{re.escape(name)}=(.*)$", secrets.read_text(encoding="utf-8"), re.M)
@@ -130,24 +161,12 @@ def _int(label: str, raw: Any) -> int:
         raise ConfigError(f"{label} must be an integer, got {raw!r}") from None
 
 
-def load(env: Mapping[str, str] | None = None, path: Path | None = None) -> Settings:
-    env = os.environ if env is None else env
-    file = _read_file(path or Path(env.get("EAGLE_EMBED_CONFIG") or CONFIG_PATH))
-
-    def pick(env_name: str, section: str, key: str, default: Any) -> Any:
-        if env.get(env_name):
-            return env[env_name]
-        return file.get(section, {}).get(key, default)
-
-    provider = str(pick("EAGLE_EMBED_PROVIDER", "embed", "provider", "gemini")).lower()
+def validate_embed(provider: str, model: str, dim: int, base_url: str, key_env: str) -> EmbedSettings:
+    """The rules every source of [embed] settings must pass (file, environment, plugin form)."""
+    provider = provider.lower()
     if provider not in PROVIDER_DEFAULTS:
         raise ConfigError(f"unknown provider {provider!r}; known: {', '.join(PROVIDER_DEFAULTS)}")
-    d = PROVIDER_DEFAULTS[provider]
-    model = str(pick("EAGLE_EMBED_MODEL", "embed", "model", d["model"]))
-    dim = _int("embed dim", pick("EAGLE_EMBED_DIM", "embed", "dim", d["dim"]))
-    base_url = str(pick("EAGLE_EMBED_BASE_URL", "embed", "base_url", d["base_url"])).rstrip("/")
-    key_env = str(pick("EAGLE_EMBED_API_KEY_ENV", "embed", "api_key_env", d["api_key_env"]))
-
+    base_url = base_url.rstrip("/")
     limits = MODEL_DIMS.get((provider, model))
     if limits is None:
         known = ", ".join(m for p, m in MODEL_DIMS if p == provider)
@@ -158,6 +177,34 @@ def load(env: Mapping[str, str] | None = None, path: Path | None = None) -> Sett
         raise ConfigError(f"api_key_env must be a variable NAME like GEMINI_API_KEY, got {key_env!r}")
     if not re.match(r"https?://", base_url):
         raise ConfigError(f"base_url must start with http:// or https://, got {base_url!r}")
+    return EmbedSettings(provider, model, dim, base_url, key_env)
+
+
+def load_with_sources(env: Mapping[str, str] | None = None, path: Path | None = None) -> tuple[Settings, dict[str, str]]:
+    """`load`, plus where each [embed] value came from: "env", "file" or "default"."""
+    env = os.environ if env is None else env
+    file = _read_file(path or config_path(env))
+    sources: dict[str, str] = {}
+
+    def pick(env_name: str, section: str, key: str, default: Any) -> Any:
+        if env.get(env_name):
+            sources[key] = "env"
+            return env[env_name]
+        if key in file.get(section, {}):
+            sources[key] = "file"
+            return file[section][key]
+        sources[key] = "default"
+        return default
+
+    provider = str(pick("EAGLE_EMBED_PROVIDER", "embed", "provider", "gemini")).lower()
+    if provider not in PROVIDER_DEFAULTS:
+        raise ConfigError(f"unknown provider {provider!r}; known: {', '.join(PROVIDER_DEFAULTS)}")
+    d = PROVIDER_DEFAULTS[provider]
+    model = str(pick("EAGLE_EMBED_MODEL", "embed", "model", d["model"]))
+    dim = _int("embed dim", pick("EAGLE_EMBED_DIM", "embed", "dim", d["dim"]))
+    base_url = str(pick("EAGLE_EMBED_BASE_URL", "embed", "base_url", d["base_url"]))
+    key_env = str(pick("EAGLE_EMBED_API_KEY_ENV", "embed", "api_key_env", d["api_key_env"]))
+    embed = validate_embed(provider, model, dim, base_url, key_env)
 
     host = str(pick("EAGLE_EMBED_HOST", "serve", "host", "127.0.0.1"))
     if host not in LOOPBACK:
@@ -166,10 +213,15 @@ def load(env: Mapping[str, str] | None = None, path: Path | None = None) -> Sett
     if not 1 <= port <= 65535:
         raise ConfigError(f"serve port {port} is out of range")
 
-    return Settings(
-        embed=EmbedSettings(provider, model, dim, base_url, key_env),
+    settings = Settings(
+        embed=embed,
         db_path=Path(str(pick("EAGLE_EMBED_DB", "store", "path", r"D:\Eagle\embeddings.db"))),
         eagle_url=str(pick("EAGLE_API", "eagle", "url", "http://localhost:41595")).rstrip("/"),
         host=host,
         port=port,
     )
+    return settings, {k: sources[k] for k in EMBED_ENV}
+
+
+def load(env: Mapping[str, str] | None = None, path: Path | None = None) -> Settings:
+    return load_with_sources(env, path)[0]

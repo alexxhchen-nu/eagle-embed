@@ -3,7 +3,14 @@
 # override this file. Show what is in effect with:  uv run --script eagle_embed.py config
 #
 # API keys never go in this file. `api_key_env` names the variable that holds the key; the key itself
-# comes from that environment variable or from a NAME=value line in ~/.config/mise/secrets.env.
+# comes from that environment variable or from a NAME=value line in ~/.config/mise/secrets.env
+# (override that path with EAGLE_EMBED_SECRETS).
+#
+# Two ways to change [embed], both writing THIS file: edit it by hand (then restart `serve`, or have the
+# Eagle plugin's "Reload from file" button re-read it), or use the Eagle plugin's Settings > Model form,
+# which saves through `serve` (it rewrites only the [embed] keys and keeps comments and other sections;
+# a key typed there goes to secrets.env). A value forced by an EAGLE_EMBED_* environment variable cannot be
+# changed from the form.
 #
 # One database holds ONE embedding space. After changing provider, model or dim, run `index` again
 # (it embeds every image once more); until then searches report that nothing is indexed for the new space.

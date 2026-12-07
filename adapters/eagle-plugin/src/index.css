@@ -125,3 +125,25 @@ dialog.lg-modal .lg-input { box-shadow: 0 0 0 1.5px var(--ink-35) !important; }
 dialog.lg-modal .lg-input:focus-within { box-shadow: 0 0 0 2px var(--accent-ring) !important; }
 .card:not([data-selected]) { border-color: var(--ink-35); border-width: 1.5px; }
 .card[data-selected] { border-width: 2.5px; }
+
+/* Settings > Model: the effective settings (config-file view), the form's messages and its result boxes. All static colours. */
+dialog.lg-modal { --lg-modal-width: 600px; }
+dialog.lg-modal .model-section .lg-input { max-width: none; width: 100%; }
+.model-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 13px; }
+.model-grid dt { color: var(--muted-foreground); }
+.model-grid dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.source-tag { padding: 0 7px; border: 1.5px solid var(--ink-35); border-radius: 999px; font-size: 11px; line-height: 16px; color: var(--ink-70); }
+.source-tag[data-source="env"] { border-color: var(--accent-ring); color: var(--accent-ring); }
+:root:not(.dark) .source-tag[data-source="env"] { color: #1d4ed8; }
+.key-state::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; background: var(--danger); }
+.key-state[data-found]::before { background: var(--success); }
+.model-code { font: 12px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+.model-cmd { display: block; padding: 6px 8px; border: 1.5px solid var(--ink-35); border-radius: 8px; background: var(--card-glass); }
+.model-locked[data-locked] { opacity: 0.5; }
+dialog.lg-modal .model-msg[data-bad] { color: var(--danger); }
+.model-note { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 2px solid var(--ink-35); border-radius: 12px; font-size: 12.5px; }
+.model-note p { margin: 0; }
+.model-note[data-tone="ok"] { border-color: var(--success); background: rgba(0, 190, 106, 0.12); }
+.model-note[data-tone="bad"] { border-color: var(--danger); background: rgba(238, 52, 59, 0.12); }
+.model-note[data-tone="warn"] { border-color: var(--warning); background: rgba(249, 163, 0, 0.16); }
+.model-lines { margin: 0; font: 12px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }

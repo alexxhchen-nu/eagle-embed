@@ -5,12 +5,13 @@ import argparse
 import sys
 
 from .check import run_check
-from .config import CONFIG_PATH, ConfigError, Settings, load, read_secret
+from .config import ConfigError, Settings, config_path, load, read_secret, secrets_path, token_path
 from .embedder import make_embedder
 from .indexer import Indexer
 from .library import EagleApi
 from .searcher import Searcher
 from .serve import Service, make_server
+from .settings_api import SettingsApi, ensure_token
 from .store import SqliteStore
 from .types import Ambiguous, EmbedderError, Hit, IndexEmpty, LibraryUnavailable, UnknownItem
 
@@ -51,12 +52,13 @@ def cmd_stats(_args: argparse.Namespace, cfg: Settings) -> None:
 def cmd_config(_args: argparse.Namespace, cfg: Settings) -> None:
     e = cfg.embed
     key = "set" if read_secret(e.api_key_env) else "MISSING"
-    print(f"config file : {CONFIG_PATH}  ({'found' if CONFIG_PATH.exists() else 'not present, using defaults'})")
+    path = config_path()
+    print(f"config file : {path}  ({'found' if path.exists() else 'not present, using defaults'})")
     print(f"provider    : {e.provider}")
     print(f"model       : {e.model}")
     print(f"dim         : {e.dim}")
     print(f"base url    : {e.base_url}")
-    print(f"api key     : {e.api_key_env} is {key}")
+    print(f"api key     : {e.api_key_env} is {key}  (read from the environment or {secrets_path()})")
     print(f"store       : {cfg.db_path}")
     print(f"eagle api   : {cfg.eagle_url}")
     print(f"serve       : http://{cfg.host}:{cfg.port}")
@@ -72,13 +74,15 @@ def cmd_check(_args: argparse.Namespace, cfg: Settings) -> None:
 def cmd_serve(args: argparse.Namespace, cfg: Settings) -> None:
     emb = make_embedder(cfg.embed)
     store = SqliteStore(cfg.db_path)
-    service = Service(Searcher(emb, store), emb, store, EagleApi(cfg.eagle_url))
+    tokens = token_path()
+    service = Service(Searcher(emb, store), emb, store, EagleApi(cfg.eagle_url), SettingsApi(ensure_token(tokens)))
     port = args.port or cfg.port
     try:
         server = make_server(service, cfg.host, port)
     except OSError as e:
         sys.exit(f"cannot listen on {cfg.host}:{port}: {e}. Is serve already running?")
     print(f"serving {emb.name} @ {emb.dim} on http://{cfg.host}:{port}  (Ctrl+C to stop)", flush=True)
+    print(f"settings routes need the token in {tokens}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

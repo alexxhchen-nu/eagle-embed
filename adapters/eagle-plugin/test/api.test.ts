@@ -104,3 +104,83 @@ test("debounce runs once with the last arguments, and cancel stops it", () => {
     pending.forEach((f) => f?.());
     assert.deepEqual(seen, ["c"]);
 });
+
+/* ---- /config routes ---- */
+
+const EMBED: API.EmbedSettings = { provider: "jina", model: "jina-clip-v2", dim: 512, base_url: "https://api.jina.ai/v1", api_key_env: "JINA_API_KEY" };
+
+function recorder(status: number, body: unknown) {
+    const calls: Array<{ url: string; init?: API.RequestOptions }> = [];
+    const fetchFn: API.FetchFn = (url, init) => {
+        calls.push({ url, init });
+        return Promise.resolve({ status, json: () => Promise.resolve(body) });
+    };
+    return { fetchFn, calls };
+}
+
+test("every /config request carries the token header, and only POST/PUT bodies are JSON", async () => {
+    const { fetchFn, calls } = recorder(200, {});
+    await API.getConfig(fetchFn, "http://h", "tok");
+    await API.reloadConfig(fetchFn, "http://h", "tok");
+    await API.testConfig(fetchFn, "http://h", "tok", EMBED, "k");
+    await API.saveConfig(fetchFn, "http://h", "tok", EMBED, "");
+    assert.deepEqual(calls.map((c) => [c.init?.method, c.url]), [
+        ["GET", "http://h/config"],
+        ["POST", "http://h/config/reload"],
+        ["POST", "http://h/config/test"],
+        ["PUT", "http://h/config"],
+    ]);
+    for (const c of calls) assert.equal(c.init?.headers?.["X-Embed-Token"], "tok");
+    assert.equal(calls[0].init?.body, undefined);
+    assert.equal(calls[1].init?.body, undefined);
+    assert.equal(calls[0].init?.headers?.["Content-Type"], undefined);
+    assert.equal(calls[2].init?.headers?.["Content-Type"], "application/json");
+    assert.deepEqual(JSON.parse(calls[2].init!.body!), { embed: EMBED, api_key: "k" });
+});
+
+test("the key is sent only when one was typed, and never inside `embed`", () => {
+    assert.deepEqual(API.configBody(EMBED, ""), { embed: EMBED });
+    const withKey = API.configBody(EMBED, "sk-secret");
+    assert.equal(withKey.api_key, "sk-secret");
+    assert.doesNotMatch(JSON.stringify(withKey.embed), /sk-secret/);
+});
+
+test("a missing token sends no header; a pasted token loses whitespace and non-ASCII so fetch cannot throw on it", () => {
+    assert.deepEqual(API.jsonRequest("GET", "").headers, {});
+    assert.equal(API.jsonRequest("GET", " ab12\r\n cd34\n").headers?.["X-Embed-Token"], "ab12cd34");
+    assert.equal(API.cleanToken("令牌abc"), "abc");
+    assert.equal(API.cleanToken(null), "");
+});
+
+test("the request methods are never put on the read-only routes", async () => {
+    const { fetchFn, calls } = recorder(200, { results: [] });
+    await API.call(fetchFn, API.healthUrl("http://h"));
+    assert.equal(calls[0].init, undefined);
+});
+
+test("config failures: 401, 403, 409, 400 and 413 each give a message the user can act on", async () => {
+    const cases: Array<[number, unknown, RegExp]> = [
+        [401, { error: "invalid token" }, /access token is missing or wrong/],
+        [403, { error: "Host not allowed" }, /Host not allowed/],
+        [409, { error: "model is set by EAGLE_EMBED_MODEL" }, /EAGLE_EMBED_MODEL/],
+        [400, { error: "dim 9999 is outside 128..3072" }, /outside 128\.\.3072/],
+        [413, { error: "body too large" }, /too large/],
+    ];
+    for (const [status, body, pattern] of cases) {
+        const r = await API.saveConfig(recorder(status, body).fetchFn, "http://h", "t", EMBED, "");
+        assert.equal(r.ok, false, String(status));
+        assert.equal(r.status, status);
+        assert.match(r.message, pattern);
+    }
+});
+
+test("a successful save returns the reply, including reindex_needed", async () => {
+    const r = await API.saveConfig(recorder(200, { embed: EMBED, reindex_needed: true }).fetchFn, "http://h", "t", EMBED, "");
+    assert.equal(r.ok, true);
+    assert.equal(r.body?.reindex_needed, true);
+});
+
+test("an unreachable service is reported as such on /config too", async () => {
+    const r = await API.getConfig(() => Promise.reject(new TypeError("Failed to fetch")), "http://h", "t");
+    assert.deepEqual([r.ok, r.status, r.message], [false, 0, "unreachable"]);
+});

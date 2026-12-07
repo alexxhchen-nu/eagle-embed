@@ -42,7 +42,19 @@ export interface SearchReply {
     results: Hit[];
 }
 
-export type FetchFn = (url: string) => Promise<{ status: number; json(): Promise<unknown> }>;
+/** What `call` hands to fetch besides the URL. The read-only routes pass nothing. */
+export interface RequestOptions {
+    method?: string;
+    headers?: Record<string, string>;
+    body?: string;
+}
+
+export interface FetchReply {
+    status: number;
+    json(): Promise<unknown>;
+}
+
+export type FetchFn = (url: string, init?: RequestOptions) => Promise<FetchReply>;
 
 /** A usable service address, or null. Only loopback http(s) is accepted: queries must never leave this PC. */
 export function normalizeBase(raw: unknown): string | null {
@@ -70,10 +82,10 @@ export function healthUrl(base: string): string {
 }
 
 /** Calls `fetchFn(url)` and turns every outcome into {ok, status, body, message}. Never throws. */
-export async function call<T = unknown>(fetchFn: FetchFn, url: string): Promise<Outcome<T>> {
-    let res: Awaited<ReturnType<FetchFn>>;
+export async function call<T = unknown>(fetchFn: FetchFn, url: string, init?: RequestOptions): Promise<Outcome<T>> {
+    let res: FetchReply;
     try {
-        res = await fetchFn(url);
+        res = init ? await fetchFn(url, init) : await fetchFn(url);
     } catch {
         return { ok: false, status: 0, body: null, message: "unreachable" };
     }
@@ -92,8 +104,11 @@ export function describe(status: number, body: unknown): Outcome {
     const detail = err ? String(err) : "";
     let message: string;
     if (status === 400) message = detail || "The request was not valid.";
+    else if (status === 401) message = "The access token is missing or wrong.";
+    else if (status === 403) message = detail || "The service refused this request.";
     else if (status === 404) message = detail || "Not found.";
     else if (status === 409) message = detail || "Several items match.";
+    else if (status === 413) message = "The request was too large.";
     else if (status === 502) message = "The embedding service failed: " + detail;
     else if (status === 503) message = detail || "Nothing is indexed yet. Run `eagle_embed.py index`.";
     else message = "Unexpected reply (HTTP " + status + "). " + detail;
@@ -106,6 +121,100 @@ export function explain(outcome: Outcome, base: string): string {
         return "The search service is not running at " + base + ". Start it with: uv run --script eagle_embed.py serve";
     }
     return outcome.message;
+}
+
+/* ---- Model settings: the token-protected /config routes (docs/DESIGN.md section 4) ---- */
+
+export const TOKEN_HEADER = "X-Embed-Token";
+
+export interface EmbedSettings {
+    provider: string;
+    model: string;
+    dim: number;
+    base_url: string;
+    api_key_env: string;
+}
+
+export type EmbedField = keyof EmbedSettings;
+
+export interface ProviderCatalog {
+    defaults: Omit<EmbedSettings, "provider">;
+    /** model name -> [smallest, largest] dimension */
+    models: Record<string, [number, number]>;
+}
+
+export interface ConfigReply {
+    embed: EmbedSettings;
+    key_present: boolean;
+    sources: Record<EmbedField, "env" | "file" | "default">;
+    locked: EmbedField[];
+    catalog: Record<string, ProviderCatalog>;
+    config_path: string;
+    secrets_path: string;
+    running: { model: string; dim: number };
+    vectors: number;
+}
+
+export interface SaveReply extends ConfigReply {
+    reindex_needed: boolean;
+}
+
+export interface TestReply {
+    ok: boolean;
+    lines: string[];
+}
+
+export interface ConfigBody {
+    embed: EmbedSettings;
+    api_key?: string;
+}
+
+export function configUrl(base: string): string {
+    return `${base}/config`;
+}
+
+export function configTestUrl(base: string): string {
+    return `${base}/config/test`;
+}
+
+export function configReloadUrl(base: string): string {
+    return `${base}/config/reload`;
+}
+
+/** A pasted token without the whitespace and non-ASCII that would make fetch throw on the header. */
+export function cleanToken(raw: unknown): string {
+    return String(raw ?? "").replace(/[^\x21-\x7e]/g, "");
+}
+
+/** The fetch options for a /config route: the token header, and a JSON body when there is one. */
+export function jsonRequest(method: "GET" | "POST" | "PUT", token: string, body?: unknown): RequestOptions {
+    const headers: Record<string, string> = {};
+    const t = cleanToken(token);
+    if (t) headers[TOKEN_HEADER] = t;
+    if (body === undefined) return { method, headers };
+    headers["Content-Type"] = "application/json";
+    return { method, headers, body: JSON.stringify(body) };
+}
+
+/** The body of /config/test and PUT /config. The key is sent only when one was typed, and is never part of `embed`. */
+export function configBody(embed: EmbedSettings, apiKey: string): ConfigBody {
+    return apiKey ? { embed, api_key: apiKey } : { embed };
+}
+
+export function getConfig(f: FetchFn, base: string, token: string): Promise<Outcome<ConfigReply>> {
+    return call<ConfigReply>(f, configUrl(base), jsonRequest("GET", token));
+}
+
+export function reloadConfig(f: FetchFn, base: string, token: string): Promise<Outcome<ConfigReply>> {
+    return call<ConfigReply>(f, configReloadUrl(base), jsonRequest("POST", token));
+}
+
+export function testConfig(f: FetchFn, base: string, token: string, embed: EmbedSettings, apiKey: string): Promise<Outcome<TestReply>> {
+    return call<TestReply>(f, configTestUrl(base), jsonRequest("POST", token, configBody(embed, apiKey)));
+}
+
+export function saveConfig(f: FetchFn, base: string, token: string, embed: EmbedSettings, apiKey: string): Promise<Outcome<SaveReply>> {
+    return call<SaveReply>(f, configUrl(base), jsonRequest("PUT", token, configBody(embed, apiKey)));
 }
 
 /** Hits from a serve reply joined with the Eagle items, in the service's order; hits Eagle no longer has are dropped. */

@@ -147,13 +147,18 @@ Config file: `~/.config/eagle-embed/config.toml` (see `config.example.toml`); sh
 Rules:
 - **A key is never read from the config file** (a `api_key` entry is an error and is not echoed). The key comes from the variable that `api_key_env` names, or from a `NAME=value` line in `~/.config/mise/secrets.env`.
 - **One database holds one embedding space.** Changing provider, model or `dim` makes the index look empty (`IndexEmpty` says what the store does hold) until `index` re-embeds every image. Old vectors stay until then.
-- Only the core embeds. The Flow Launcher and Eagle plugins never see the embedding key or model; their only setting is the `serve` address.
+- Only the core embeds. The plugins never see the embedding key. The Flow Launcher plugin has no model setting (its only setting is the `serve` address); the Eagle plugin can read and write the `[embed]` settings and store a typed key through the token-protected `/config` routes of `serve` (section 4), which write the same config file as editing it by hand.
 - `eagle_embed.py check` is a live self-test of the chosen provider (about three embeddings): it verifies dimension, unit length, and that "a solid red image" is closer to a red image than to a blue one.
 
 ## 4. The service interface (`serve`, built)
 
-Read-only, JSON, bound to `127.0.0.1` only (not reachable from the network), no authentication
-because of that. Default port `8737` (`[serve] port` or `EAGLE_EMBED_PORT`); start it with `eagle_embed.py serve`.
+JSON, bound to `127.0.0.1` only (not reachable from the network). Default port `8737` (`[serve] port` or
+`EAGLE_EMBED_PORT`); start it with `eagle_embed.py serve`. Two groups of routes:
+
+- **Search routes** (`/health`, `/search`, `/like`): read-only, no token. They disclose image names and scores only.
+- **Settings routes** (`/config...`): read and change the embedding configuration. They need a token (below).
+
+### Search routes
 
 | Request | Success | Errors |
 |---|---|---|
@@ -166,7 +171,31 @@ Invariants a caller may rely on:
 - Results are sorted by `score` descending; `score` is cosine similarity in [-1, 1].
 - A search made after an indexing run finished sees the new vectors without restarting `serve`.
 - Errors are JSON `{"error": "<message>"}` with the status above.
-- Browser callers need CORS headers; `serve` sends `Access-Control-Allow-Origin: *` (safe because of loopback-only binding; to be confirmed with the Eagle plugin window).
+- Every reply carries `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS`, `Access-Control-Allow-Headers: Content-Type, X-Embed-Token`. `OPTIONS` answers `204` and never needs a token. Replies are `Cache-Control: no-store`.
+
+### Settings routes
+
+Two ways set the model, and both write the same file, `~/.config/eagle-embed/config.toml` (section 3, "Settings"): editing it by hand, and the form in the Eagle plugin's Settings, which calls these routes. A value forced by an `EAGLE_EMBED_*` environment variable of the `serve` process wins over the file and cannot be changed through the routes (it is reported in `locked`).
+
+| Request | Success | Errors |
+|---|---|---|
+| `GET /config` | `200` `{"embed": {provider, model, dim, base_url, api_key_env}` (what is in effect: env > file > default), `"key_present"` (is a key available for `api_key_env`; the key is never returned), `"sources"` (per field `env`/`file`/`default`), `"locked"` (fields forced by environment), `"catalog"` (per provider: `defaults`, and `models` with each model's `[min, max]` dim), `"config_path"`, `"secrets_path"`, `"running": {model, dim}` (what searches use now), `"vectors"` (stored for the running model and dim)`}` | `500` config file or environment unusable |
+| `PUT /config` body `{"embed": {all five fields}, "api_key": "<optional>"}` | `200`, the `GET /config` body plus `"reindex_needed"` (true when the new model and dim have no stored vectors) | `400` invalid (same rules as the config file: known provider, model supported by it, dim in its range, key variable NAME, http(s) URL; key with characters `secrets.env` cannot hold); `409` tries to change a locked field (names the variable); `413`; `500` file not writable or not safely editable |
+| `POST /config/test` body as above | `200` `{"ok", "lines"}`: the `check` self-test of that candidate (3 embeddings). A typed `api_key` is used for this call only, else the stored key. A provider failure is `200` with `ok:false` and a `FAIL ...` line | `400` invalid |
+| `POST /config/reload` (no body) | `200`, like `GET /config` plus `reindex_needed`: re-reads the file and environment (after a hand edit) and applies them | `500` file unusable (the running settings stay) |
+
+Saving (`PUT`) validates, writes the `[embed]` keys (provider, model, dim, base_url, api_key_env) in place, keeping comments, every other section, the line endings and the inline comments of replaced values; creates the file and folders when missing; writes atomically (temp file, then replace); refuses, touching nothing, when the result would not parse to "old file with only [embed] changed". A typed key is written to `secrets.env` (`~/.config/mise/secrets.env`, `EAGLE_EMBED_SECRETS` overrides) as `NAME=value` for the `api_key_env` name: an existing line is replaced, otherwise one is appended, other lines stay. It never goes into `config.toml`, a response or a log. Then the running service swaps in the new embedder and searcher, so no restart is needed; `/health` reports the new model and dim at once. The `[store]`, `[eagle]` and `[serve]` sections are read at start only: changing them needs a restart. Changing the model or dim does not touch stored vectors: until `index` has run, `/search` answers `503` ("no vectors for ...") and `reindex_needed` is true.
+
+A key given in the environment of the `serve` process wins over `secrets.env` (the precedence is the same everywhere), so a key typed in the form for a variable that is also set in the environment is stored but not used.
+
+#### Access token and threat model
+
+Any web page the user opens can send requests to `127.0.0.1`, including the `PUT`s above, and `Access-Control-Allow-Origin: *` is needed so that the Eagle plugin (a `file://` page) can read replies. Without protection a malicious page could rewrite `base_url` to its own server and collect the API key on the next search, or replace the key. Two checks stop that, and both apply to every settings route (including `GET /config`):
+
+1. **`X-Embed-Token` header.** The token is 64 random hex characters in `~/.config/eagle-embed/serve.token` (`EAGLE_EMBED_TOKEN_FILE` overrides), created by `serve` at start when the file is missing or empty (`secrets.token_hex(32)`), read once per start, compared in constant time, never logged or printed (only its path is). Missing or wrong: `401`, nothing is changed and nothing is built. A web page cannot read that file, and a custom header makes the browser send a preflight first (`OPTIONS` is open, the real request then lacks the token). The Eagle plugin window runs with Node and reads the file itself; any other caller reads it the same way.
+2. **`Host` header** must be `127.0.0.1`, `localhost` or `[::1]` (optional port), else `403`: this blocks DNS rebinding, where a page on `evil.example` resolves that name to `127.0.0.1` and so becomes same-origin with `serve` while sending `Host: evil.example`.
+
+Also: request bodies over 64 KB are `413`; a key is limited to printable ASCII without quotes, `#`, `$`, backslash or spaces, so it cannot inject lines into `secrets.env`; the test route reports provider errors with the typed key masked. Not defended: another program running as the same user can read the token file and `config.toml` anyway; the token protects against web pages, not against local malware. The search routes need no token on purpose; they expose only names and scores of the user's images, and they were already reachable this way.
 
 ### Caller constraints: Flow Launcher plugin (from Flow's docs, read 2026-12-07)
 
