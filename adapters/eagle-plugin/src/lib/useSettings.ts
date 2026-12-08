@@ -6,6 +6,11 @@ import { t } from "./translate.ts";
 const MODE_KEY = "eagleEmbed.modelMode";
 const TOKEN_KEY = "eagleEmbed.serveToken";
 
+/** The access token for the token-protected routes: one typed in Settings wins, else the token file. Read on every call, since `serve` may have created the file since. */
+export function serveToken(): string {
+    return API.cleanToken(localStorage.getItem(TOKEN_KEY)) || readServeToken();
+}
+
 /** Where the embedding model is set: the config file (read-only here) or the form in this window. */
 export type Mode = "file" | "plugin";
 

@@ -161,3 +161,26 @@ def test_stored_vector_is_the_one_the_embedder_returned(store, embedder):
     name, vec = vectors_by_id(store, embedder)["id1"]
     assert name == "name-id1"
     assert vec == pytest.approx(unit(0, 1))
+
+
+def test_progress_is_reported_once_the_work_is_known_and_after_every_committed_batch(store, embedder):
+    lib, ix = make(store, embedder, n=10, batch=4)
+    calls: list[tuple[int, int]] = []
+    ix.sync(progress=lambda done, todo: calls.append((done, todo)))
+    assert calls == [(0, 10), (4, 10), (8, 10), (10, 10)]
+
+
+def test_progress_counts_only_stored_vectors_and_the_todo_after_limit(store, embedder):
+    lib, ix = make(store, embedder, n=6, batch=2)
+    lib.broken.update({"id0", "id1"})  # the whole first batch is unreadable: nothing is committed for it
+    calls: list[tuple[int, int]] = []
+    ix.sync(limit=4, progress=lambda done, todo: calls.append((done, todo)))
+    assert calls == [(0, 4), (2, 4)]
+
+
+def test_progress_is_called_once_even_when_there_is_nothing_to_embed(store, embedder):
+    lib, ix = make(store, embedder, n=3)
+    ix.sync()
+    calls: list[tuple[int, int]] = []
+    ix.sync(progress=lambda done, todo: calls.append((done, todo)))
+    assert calls == [(0, 0)]

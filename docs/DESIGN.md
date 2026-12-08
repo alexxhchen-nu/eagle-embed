@@ -151,10 +151,11 @@ Rules:
 ## 4. The service interface (`serve`, built)
 
 JSON, bound to `127.0.0.1` only (not reachable from the network). Default port `8737` (`[serve] port` or
-`EAGLE_EMBED_PORT`); start it with `eagle_embed.py serve`. Two groups of routes:
+`EAGLE_EMBED_PORT`); start it with `eagle_embed.py serve`. Three groups of routes:
 
 - **Search routes** (`/health`, `/search`, `/like`): read-only, no token. They disclose image names and scores only.
 - **Settings routes** (`/config...`): read and change the embedding configuration. They need a token (below).
+- **Index routes** (`/index`, `/index/status`): start one indexing run and report on it, so the plugin's "Index new images" button needs no terminal. They need the same token and Host checks as the settings routes.
 
 ### Search routes
 
@@ -194,6 +195,23 @@ Any web page the user opens can send requests to `127.0.0.1`, including the `PUT
 2. **`Host` header** must be `127.0.0.1`, `localhost` or `[::1]` (optional port), else `403`: this blocks DNS rebinding, where a page on `evil.example` resolves that name to `127.0.0.1` and so becomes same-origin with `serve` while sending `Host: evil.example`.
 
 Also: request bodies over 64 KB are `413`; a key is limited to printable ASCII without quotes, `#`, `$`, backslash or spaces, so it cannot inject lines into `secrets.env`; the test route reports provider errors with the typed key masked. Not defended: another program running as the same user can read the token file and `config.toml` anyway; the token protects against web pages, not against local malware. The search routes need no token on purpose; they expose only names and scores of the user's images, and they were already reachable this way.
+
+### Index routes
+
+An indexing run is started only by a user action (the plugin button, or `index` on the command line, or the watcher and wake-up hooks); `serve` never starts one by itself and has no timer. The run is one background thread inside `serve`, so the HTTP reply returns at once and the caller polls `GET /index/status` while it goes.
+
+| Request | Success | Errors |
+|---|---|---|
+| `POST /index` (no body, or `{}`) | `202` the status object (below) with `"state":"running"` | `409` `{"error", "state":"running"}`: a run already goes in this service, nothing is started; `409` `{"error", "state":"busy"}`: another process (the command line, the watcher) holds the index lock, nothing is started; `400` the body is not a JSON object; `401`, `403` as for the settings routes |
+| `GET /index/status` | `200` the status object | `401`, `403` |
+
+Status object: `{"state": "idle"|"running"|"done"|"failed"|"busy", "total", "todo", "embedded", "failed", "removed", "reason": null|"eagle"|"embedder"|"other", "error": null|string, "finished_at": null|epoch seconds}`.
+
+- `idle`: no run since the service started (all counters 0). `running`, then `done` or `failed`; `busy` is what the last start attempt found when another process held the lock.
+- `total` is the number of images Eagle listed, `todo` how many needed embedding when the run began, `embedded` how many are stored so far (it grows after every batch of 16, and a search already sees them), `failed` thumbnails that could not be read (they are retried by the next run), `removed` vectors dropped for images that left the library (known when the run ends). `total` is 0 until Eagle has answered.
+- `failed` carries `reason`: `"eagle"` when Eagle's local API did not answer (is Eagle running?), `"embedder"` for a provider or key problem, `"other"` for anything else; `error` is the message, never a key. Vectors stored before the failure stay stored, and the next `POST /index` carries on from there.
+- `done` and `failed` stay readable until the next run starts; `finished_at` is when the run ended.
+- The run opens its own store connection and uses the embedder the service has when the request arrives. It takes the same lock file as the command line (`<database>.lock`) but does not wait for it: `index` on the command line waits for a running `index`, `serve` answers `409` `busy`. Two runs against one database therefore never overlap, whoever started them.
 
 ### Caller constraints: Flow Launcher plugin (from Flow's docs, read 2026-12-07)
 

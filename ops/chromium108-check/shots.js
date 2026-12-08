@@ -72,6 +72,29 @@ app.whenReady().then(async () => {
     app.exit(0);
     return;
   }
+  // The index button in each state (SHOT_SET=index). The preload answers /index and /index/status with window.__INDEX__.
+  if (process.env.SHOT_SET === "index") {
+    const base = { total: 924, todo: 0, embedded: 0, failed: 0, removed: 0, reason: null, error: null, finished_at: null };
+    const states = {
+      running: { ...base, state: "running", todo: 40, embedded: 12 },
+      done: { ...base, state: "done", todo: 5, embedded: 5, finished_at: 1 },
+      failed: { ...base, state: "failed", reason: "eagle", error: "connection refused", finished_at: 1 },
+    };
+    const sets = (process.env.SHOT_ARGS || "DARK:zh_CN,LIGHT:en").split(",").map((s) => s.split(":"));
+    const width = process.env.SHOT_WIDTH ? Number(process.env.SHOT_WIDTH) : 0;
+    for (const [theme, locale] of sets) {
+      for (const [name, status] of Object.entries(states)) {
+        const step = async (win, ev) => {
+          if (width) win.setContentSize(width, 480);
+          await ev(`window.__INDEX__ = ${JSON.stringify(status)}; document.querySelector(".index-btn").click()`);
+          await sleep(2400);
+        };
+        await shoot(theme, locale, step, `index/${theme.toLowerCase()}-${locale}-${name}${width ? "-" + width : ""}.png`);
+      }
+    }
+    app.exit(0);
+    return;
+  }
   if (process.env.SHOT_SET === "covers") {
     // SHOT_LOCALE limits the run to one locale (a slow machine may not finish all four inside a deadline).
     for (const [locale, text] of Object.entries(COVER_QUERY).filter(([l]) => !process.env.SHOT_LOCALE || l === process.env.SHOT_LOCALE)) {

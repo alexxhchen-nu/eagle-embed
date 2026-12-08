@@ -14,6 +14,14 @@ Those three routes are read-only and need no token.
 The settings routes (/config, /config/test, /config/reload; see settings_api.py) change what the service
 embeds with and where a key is stored. Because any web page can reach loopback, they require the
 X-Embed-Token header and a loopback Host header; without a SettingsApi the service has no such routes.
+
+  POST /index                    start one background index run: 202 with the status, 409 when one already goes
+                                 ("running") or another process holds the index lock ("busy")
+  GET  /index/status             {"state", "total", "todo", "embedded", "failed", "removed", "reason", "error", "finished_at"}
+
+The index routes sit behind the same token and Host checks. The run is an IndexJob (index_job.py) with its own
+store connection and the service's current embedder; searches keep working while it runs and see its vectors
+as soon as a batch is committed. A service built without an IndexJob answers 404 on them.
 """
 from __future__ import annotations
 
@@ -25,9 +33,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 from .embedder import Embedder
+from .index_job import IndexJob
 from .library import Library
 from .searcher import Searcher
-from .settings_api import MAX_BODY, BodyTooLarge, SettingsApi, count_vectors
+from .settings_api import MAX_BODY, ApiError, BodyTooLarge, SettingsApi, count_vectors
 from .store import Store
 from .types import Ambiguous, EmbedderError, Hit, IndexEmpty, UnknownItem
 
@@ -48,15 +57,28 @@ class Service:
         store: Store,
         library: Library,
         settings: SettingsApi | None = None,
+        index: IndexJob | None = None,
     ):
         self._s, self.embedder, self.store, self._lib = searcher, embedder, store, library
-        self._api = settings
+        self._api, self._job = settings, index
         self.lock = threading.Lock()  # one request at a time: Store and Searcher are not thread-safe
 
     def swap(self, embedder: Embedder) -> None:
         """Make `embedder` the one searches use. The caller holds `lock`."""
         self.embedder = embedder
         self._s = Searcher(embedder, self.store)
+
+    def _index_job(self) -> IndexJob:
+        if self._job is None:
+            raise ApiError(404, "this service was started without indexing")
+        return self._job
+
+    def start_index(self) -> tuple[bool, dict[str, Any]]:
+        """Start the background index run with the embedder searches use now. Takes no lock: the run has its own store."""
+        return self._index_job().start(self.embedder)
+
+    def index_status(self) -> dict[str, Any]:
+        return self._index_job().status()
 
     def owns(self, path: str) -> bool:
         return self._api is not None and self._api.owns(path)

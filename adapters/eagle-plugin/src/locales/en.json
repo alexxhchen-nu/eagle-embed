@@ -123,5 +123,20 @@
   "progress": {
     "elapsed": "{s}s elapsed",
     "slow": "Longer than usual: the service may still be starting, or the embedding API is slow."
+  },
+  "index": {
+    "button": "Index new images",
+    "started": "Indexing started",
+    "reading": "Reading library…",
+    "progress": "Embedding {done} / {todo}",
+    "done": "Added {n} new images",
+    "doneOne": "Added 1 new image",
+    "nothing": "Nothing new",
+    "unread": "{n} could not be read",
+    "failEagle": "Eagle is not answering. Restart Eagle and try again.",
+    "failEmbedder": "The embedding provider refused the request. Check the model settings.",
+    "failOther": "Indexing stopped because of an error. Try again.",
+    "busy": "Another index run is going. Try again in a moment.",
+    "dismiss": "Dismiss"
   }
 }

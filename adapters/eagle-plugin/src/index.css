@@ -208,3 +208,39 @@ dialog.lg-modal .lg-input, dialog.lg-modal .lg-modal-card { outline: 1.5px solid
 .progress-note[data-slow] { color: var(--foreground); }
 @keyframes progress-slide { from { transform: translateX(-100%); } to { transform: translateX(320%); } }
 @media (prefers-reduced-motion: reduce) { .progress-fill { animation: none; width: 100%; opacity: 0.45; } }
+
+/* Index new images: a quiet button inside the search field beside the indexed-count chip, and a notice that floats under the bar
+   (absolute, so it never moves the layout). The notice is at most the window wide minus the gutters, and its text wraps. */
+.index-btn { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--ink-70); font: inherit; font-size: 11px; white-space: nowrap; cursor: pointer; }
+.index-btn:hover { background: var(--accent-soft); color: var(--foreground); }
+.index-btn:focus-visible, .index-dismiss:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.index-btn[aria-disabled="true"] { opacity: 0.6; cursor: default; background: none; color: var(--ink-70); }
+.index-btn svg { width: 14px; height: 14px; flex: none; }
+.index-btn[aria-busy="true"] svg { animation: index-spin 1.1s linear infinite; }
+@keyframes index-spin { to { transform: rotate(360deg); } }
+.index-notice-slot { position: absolute; z-index: 10; top: 44px; left: 12px; right: 12px; display: flex; justify-content: flex-end; pointer-events: none; }
+.index-notice { pointer-events: auto; display: flex; align-items: flex-start; gap: 8px; box-sizing: border-box; min-width: 0; max-width: min(360px, 100%); padding: 8px 10px; border: 1.5px solid var(--ink-35); border-radius: 12px; background: var(--card-glass); color: var(--foreground); font-size: 12.5px; line-height: 1.4; }
+.index-notice[data-tone="ok"] { border-color: var(--success); }
+.index-notice[data-tone="warn"] { border-color: var(--warning); }
+.index-notice[data-tone="bad"] { border-color: var(--danger); }
+.index-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.index-detail { font-size: 12px; color: var(--ink-70); }
+.index-bar { position: relative; min-width: 160px; height: 4px; overflow: hidden; border-radius: 999px; background: var(--ink-15); }
+.index-bar-fill { height: 100%; border-radius: 999px; background: var(--accent-ring); transition: width 300ms ease-out; }
+.index-bar[data-indeterminate] .index-bar-fill { position: absolute; left: 0; width: 32%; animation: progress-slide 1.3s ease-in-out infinite; transition: none; }
+.index-dismiss { flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-70); cursor: pointer; }
+.index-dismiss:hover { color: var(--foreground); background: var(--accent-soft); }
+.index-dismiss svg { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: reduce) {
+    .index-btn[aria-busy="true"] svg { animation: none; }
+    .index-bar-fill { transition: none; }
+    .index-bar[data-indeterminate] .index-bar-fill { animation: none; width: 100%; opacity: 0.45; }
+}
+/* Windows high contrast: system colours, and a border so the button reads as a button. */
+@media (forced-colors: active) {
+    .index-btn { border: 1px solid ButtonText; color: ButtonText; }
+    .index-btn[aria-disabled="true"] { border-color: GrayText; color: GrayText; opacity: 1; }
+    .index-notice { border-color: CanvasText; background: Canvas; color: CanvasText; }
+    .index-bar { background: Canvas; border: 1px solid CanvasText; }
+    .index-bar-fill { background: Highlight; }
+}

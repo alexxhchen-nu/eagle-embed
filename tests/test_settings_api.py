@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import http.client
 import json
+import threading
+import time
 import tomllib
 import urllib.error
 import urllib.request
@@ -23,12 +25,14 @@ from eagle_search.config import (
     validate_embed,
 )
 from eagle_search.embedder import make_embedder
+from eagle_search.index_job import IndexJob
 from eagle_search.indexer import Indexer
+from eagle_search.lock import one_index_at_a_time
 from eagle_search.searcher import Searcher
 from eagle_search.serve import Service, make_server
 from eagle_search.settings_api import MAX_BODY, SettingsApi, edit_embed_section, edit_secret, ensure_token
 from eagle_search.store import MemoryStore
-from eagle_search.types import EmbedderError
+from eagle_search.types import EmbedderError, LibraryUnavailable
 from tests.fakes import FakeEmbedder, FakeLibrary, basis, refs
 from tests.stubserver import stub_server
 from tests.test_serve import running
@@ -56,7 +60,14 @@ url = "http://localhost:41595"
 port = 9001   # keep serve
 """
 
-ROUTES = [("GET", "/config"), ("PUT", "/config"), ("POST", "/config/test"), ("POST", "/config/reload")]
+ROUTES = [
+    ("GET", "/config"),
+    ("PUT", "/config"),
+    ("POST", "/config/test"),
+    ("POST", "/config/reload"),
+    ("POST", "/index"),
+    ("GET", "/index/status"),
+]
 
 
 def embed(**kw):
@@ -100,6 +111,33 @@ class Factory:
         return self.built[-1]
 
 
+class GatedEmbedder(FakeEmbedder):
+    """Once `gated`, every images() call waits for `release`, so a test can look at a run that is in progress."""
+
+    def __init__(self):
+        super().__init__("gemini-embedding-2", 128)
+        self.gated = False
+        self.entered = threading.Event()
+        self.release = threading.Event()
+
+    def images(self, blobs):
+        if self.gated:
+            self.entered.set()
+            assert self.release.wait(10), "the test never released the embedder"
+        return super().images(blobs)
+
+
+class FlakyLibrary(FakeLibrary):
+    """A library that raises `error` from images() while it is set (Eagle closed, or answering in a new shape)."""
+
+    error: Exception | None = None
+
+    def images(self):
+        if self.error:
+            raise self.error
+        return super().images()
+
+
 class Rig(SimpleNamespace):
     def snapshot(self):
         """Everything a request must not change when it is refused."""
@@ -111,7 +149,7 @@ class Rig(SimpleNamespace):
         )
 
 
-def rig(tmp_path, config: str | None = CONFIG, secrets: str | None = None, env=None, items=5, factory=None) -> Rig:
+def rig(tmp_path, config: str | None = CONFIG, secrets: str | None = None, env=None, items=5, factory=None, emb=None, lib=None, job_store=None) -> Rig:
     cfg = tmp_path / "config.toml"
     if config is not None:
         cfg.write_bytes(config.encode("utf-8"))
@@ -120,11 +158,13 @@ def rig(tmp_path, config: str | None = CONFIG, secrets: str | None = None, env=N
         sec.write_bytes(secrets.encode("utf-8"))
     full_env = {"EAGLE_EMBED_CONFIG": str(cfg), "EAGLE_EMBED_SECRETS": str(sec), **(env or {})}
     factory = factory or Factory()
-    store, lib = MemoryStore(), FakeLibrary(refs(items))
-    emb = FakeEmbedder("gemini-embedding-2", 128)
+    store, lib = MemoryStore(), lib or FakeLibrary(refs(items))
+    emb = emb or FakeEmbedder("gemini-embedding-2", 128)
     Indexer(lib, emb, store).sync()
-    svc = Service(Searcher(emb, store), emb, store, lib, SettingsApi(TOKEN, full_env, factory))
-    return Rig(svc=svc, config=cfg, secrets=sec, env=full_env, factory=factory, store=store, lib=lib)
+    db = tmp_path / "v.db"  # only its lock file is used: the index job's store is the in-memory one
+    job = IndexJob(lib, db, job_store or (lambda _path: store))
+    svc = Service(Searcher(emb, store), emb, store, lib, SettingsApi(TOKEN, full_env, factory), job)
+    return Rig(svc=svc, config=cfg, secrets=sec, env=full_env, factory=factory, store=store, lib=lib, job=job, db=db)
 
 
 def call(r: Rig, method, path, body=None, token=TOKEN, host=HOST):
@@ -678,3 +718,190 @@ def test_the_config_command_still_prints_the_effective_settings_without_the_key(
     out = capsys.readouterr().out
     assert str(r.config) in out and "gemini-embedding-2" in out and "GEMINI_API_KEY is set" in out
     assert STORED not in out
+
+
+# ------------------------------------------------------------------ the index button: POST /index, GET /index/status
+
+IDLE = {"state": "idle", "total": 0, "todo": 0, "embedded": 0, "failed": 0, "removed": 0, "reason": None, "error": None, "finished_at": None}
+
+
+def wait_for(r: Rig, *states: str, timeout: float = 10):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        st = r.job.status()
+        if st["state"] in states:
+            return st
+        time.sleep(0.01)
+    pytest.fail(f"the index job never reached {states}: {r.job.status()}")
+
+
+def with_new_images(tmp_path, n=3, **kw):
+    """A rig with 5 stored images and `n` new ones in the library; the embedder holds every batch until released."""
+    emb = GatedEmbedder()
+    r = rig(tmp_path, emb=emb, **kw)
+    emb.gated = True
+    for ref in refs(n, prefix="new"):
+        r.lib.add(ref)
+    return r, emb
+
+
+def test_index_status_is_idle_before_any_run(tmp_path):
+    assert call(rig(tmp_path), "GET", "/index/status") == (200, IDLE)
+
+
+def test_post_index_starts_a_run_that_reports_progress_and_ends_done(tmp_path):
+    r, emb = with_new_images(tmp_path)
+    status, body = call(r, "POST", "/index")
+    assert status == 202 and body["state"] == "running" and body["finished_at"] is None
+    assert emb.entered.wait(10)
+    _, mid = call(r, "GET", "/index/status")
+    assert (mid["state"], mid["total"], mid["todo"], mid["embedded"], mid["finished_at"]) == ("running", 8, 3, 0, None)
+    emb.release.set()
+    done = wait_for(r, "done")
+    assert done == {**IDLE, "state": "done", "total": 8, "todo": 3, "embedded": 3, "finished_at": done["finished_at"]}
+    assert isinstance(done["finished_at"], float) and done["finished_at"] > 0
+    assert call(r, "GET", "/index/status") == (200, done)  # stays readable after the run
+    assert r.store.summary() == [("gemini-embedding-2", 128, 8)]  # the new vectors are where searches look
+
+
+def test_done_counts_unreadable_thumbnails_and_images_that_left_the_library(tmp_path):
+    r = rig(tmp_path)
+    for ref in refs(3, prefix="new"):
+        r.lib.add(ref)
+    r.lib.broken.add("new1")
+    r.lib.remove("id0")
+    assert call(r, "POST", "/index")[0] == 202
+    done = wait_for(r, "done")
+    assert (done["total"], done["todo"], done["embedded"], done["failed"], done["removed"]) == (7, 3, 2, 1, 1)
+
+
+def test_a_post_while_a_run_goes_is_409_running_and_starts_no_second_run(tmp_path):
+    r, emb = with_new_images(tmp_path)
+    assert call(r, "POST", "/index")[0] == 202
+    assert emb.entered.wait(10)
+    status, body = call(r, "POST", "/index")
+    assert status == 409 and body["state"] == "running" and set(body) == {"error", "state"} and body["error"]
+    assert call(r, "GET", "/index/status")[1]["state"] == "running"  # the first run is untouched
+    emb.release.set()
+    wait_for(r, "done")
+    assert emb.image_calls == [5, 3]  # the setup sync, then one run: the 409 did not embed anything
+
+
+def test_a_post_after_a_finished_run_starts_a_new_one(tmp_path):
+    r = rig(tmp_path)
+    r.lib.add(refs(1, prefix="a")[0])
+    assert call(r, "POST", "/index")[0] == 202
+    first = wait_for(r, "done")
+    r.lib.add(refs(1, prefix="b")[0])
+    status, body = call(r, "POST", "/index")
+    assert status == 202 and body["state"] == "running" and body["embedded"] == 0 and body["finished_at"] is None  # not the old result
+    second = wait_for(r, "done")
+    assert (second["total"], second["todo"], second["embedded"]) == (7, 1, 1)
+    assert second["finished_at"] >= first["finished_at"]
+    assert set(r.store.known()) >= {"a0", "b0"}
+
+
+def test_a_post_is_409_busy_while_another_process_holds_the_lock_and_works_once_it_is_free(tmp_path):
+    r = rig(tmp_path)
+    r.lib.add(refs(1, prefix="new")[0])
+    with one_index_at_a_time(r.db):  # the command line or the watcher
+        status, body = call(r, "POST", "/index")
+        assert status == 409 and body["state"] == "busy" and set(body) == {"error", "state"} and body["error"]
+        assert call(r, "GET", "/index/status")[1]["state"] == "busy"
+        assert "new0" not in r.store.known()
+    assert call(r, "POST", "/index")[0] == 202
+    assert wait_for(r, "done")["embedded"] == 1
+    assert "new0" in r.store.known()
+
+
+def test_a_run_fails_with_reason_eagle_when_eagles_api_does_not_answer_and_the_next_run_recovers(tmp_path):
+    r = rig(tmp_path, lib=FlakyLibrary(refs(5)))
+    r.lib.error = LibraryUnavailable("cannot reach http://localhost:41595")
+    assert call(r, "POST", "/index")[0] == 202
+    st = wait_for(r, "failed")
+    assert (st["reason"], st["error"]) == ("eagle", "cannot reach http://localhost:41595")
+    assert isinstance(st["finished_at"], float)
+    assert call(r, "GET", "/index/status") == (200, st)  # readable until the next run starts
+    r.lib.error = None
+    assert call(r, "POST", "/index")[0] == 202  # a failed run does not block the next one
+    done = wait_for(r, "done")
+    assert done["reason"] is None and done["error"] is None
+
+
+def test_a_run_fails_with_reason_embedder_and_keeps_what_was_stored(tmp_path):
+    r = rig(tmp_path)
+    for ref in refs(3, prefix="new"):
+        r.lib.add(ref)
+    r.svc.embedder.fail_on_call = len(r.svc.embedder.image_calls) + 1
+    assert call(r, "POST", "/index")[0] == 202
+    st = wait_for(r, "failed")
+    assert (st["reason"], st["error"], st["todo"], st["embedded"]) == ("embedder", "injected failure", 3, 0)
+    assert st["finished_at"] is not None
+
+
+def test_any_other_failure_is_reported_as_other_releases_the_lock_and_does_not_stop_the_service(tmp_path):
+    def broken_store(_path):
+        raise RuntimeError("disk on fire")
+
+    r = rig(tmp_path, job_store=broken_store)
+    assert call(r, "POST", "/index")[0] == 202
+    st = wait_for(r, "failed")
+    assert st["reason"] == "other" and "disk on fire" in st["error"]
+    with one_index_at_a_time(r.db, wait=0):  # the crashed run let go of the lock
+        pass
+    assert call(r, "GET", "/index/status")[0] == 200 and r.svc.handle("/health", {})[0] == 200
+
+
+def test_the_run_uses_the_embedder_the_service_has_when_the_button_is_pressed(tmp_path):
+    r = rig(tmp_path)
+    r.lib.add(refs(1, prefix="new")[0])
+    swapped = FakeEmbedder("gemini-embedding-2", 256)  # what a saved settings change swaps in
+    with r.svc.lock:
+        r.svc.swap(swapped)
+    assert call(r, "POST", "/index")[0] == 202
+    assert wait_for(r, "done")["embedded"] == 6  # every image is new for the new space
+    assert swapped.total_embedded == 6 and ("gemini-embedding-2", 256, 6) in r.store.summary()
+
+
+@pytest.mark.parametrize("token", [None, "", "wrong", TOKEN + "x"])
+def test_index_routes_with_a_bad_token_or_host_start_nothing_and_reveal_nothing(tmp_path, token):
+    r, emb = with_new_images(tmp_path)
+    assert call(r, "POST", "/index", token=token)[0] == 401
+    assert call(r, "GET", "/index/status", token=token)[0] == 401
+    assert call(r, "POST", "/index", host="evil.example")[0] == 403
+    assert call(r, "GET", "/index/status", host="evil.example")[0] == 403
+    assert r.job.status() == IDLE and emb.image_calls == [5]  # no run, no embedding call
+
+
+def test_index_routes_accept_only_their_own_method(tmp_path):
+    r = rig(tmp_path)
+    assert [call(r, m, "/index")[0] for m in ("GET", "PUT", "DELETE")] == [405, 405, 405]
+    assert [call(r, m, "/index/status")[0] for m in ("POST", "PUT", "DELETE")] == [405, 405, 405]
+    assert r.job.status() == IDLE
+
+
+@pytest.mark.parametrize("body", [b"", b"{}", b' {"x": 1} '])
+def test_post_index_takes_an_empty_body_or_an_object(tmp_path, body):
+    r = rig(tmp_path)
+    assert call(r, "POST", "/index", body)[0] == 202
+    wait_for(r, "done")
+
+
+@pytest.mark.parametrize("body", [b"[]", b"nope", b'"x"', b"\xff"])
+def test_post_index_with_a_body_that_is_not_an_object_is_400_and_starts_nothing(tmp_path, body):
+    r = rig(tmp_path)
+    assert call(r, "POST", "/index", body)[0] == 400
+    assert r.job.status() == IDLE
+
+
+def test_over_http_the_button_flow_is_start_then_poll_until_done(tmp_path):
+    r = rig(tmp_path)
+    r.lib.add(refs(1, prefix="new")[0])
+    with running(r.svc) as base:
+        assert api(base, "POST", "/index")[0] == 401 and api(base, "GET", "/index/status")[0] == 401
+        assert r.job.status() == IDLE
+        status, hdrs, body = api(base, "POST", "/index", token=TOKEN)
+        assert status == 202 and body["state"] == "running" and hdrs["Access-Control-Allow-Origin"] == "*"
+        wait_for(r, "done")
+        status, _, body = api(base, "GET", "/index/status", token=TOKEN)
+        assert status == 200 and (body["state"], body["embedded"], body["todo"]) == ("done", 1, 1)

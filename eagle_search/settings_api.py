@@ -1,4 +1,5 @@
-"""Settings API: read and write the [embed] configuration through `serve`, so the Eagle plugin can offer a form.
+"""Settings API: read and write the [embed] configuration through `serve`, so the Eagle plugin can offer a form,
+and start the index run its button asks for.
 
 The config file stays the single source of truth: this module reads it exactly as `config.load` does and
 writes the same file (see docs/DESIGN.md section 4 for the routes, the token and the threat model).
@@ -7,6 +8,9 @@ writes the same file (see docs/DESIGN.md section 4 for the routes, the token and
   PUT  /config          validate, write config.toml [embed] and the key to secrets.env, hot-reload
   POST /config/test     live self-test of a candidate configuration; saves nothing
   POST /config/reload   re-read config.toml and the environment (for edits made by hand), hot-reload
+  POST /index           start one background index run (see index_job.py): 202 with the status, or 409
+                        when a run already goes here ("running") or another process holds the lock ("busy")
+  GET  /index/status    the status of the current or last run: state, total, todo, embedded, failed, removed, reason, error
 
 Every route needs the header `X-Embed-Token` (contents of serve.token) and a loopback `Host` header.
 A key typed into the form goes to secrets.env as NAME=value and is never returned, logged or put in config.toml.
@@ -44,7 +48,13 @@ from .store import Store
 from .types import EmbedderError
 
 MAX_BODY = 64 * 1024
-ROUTES = {"/config": ("GET", "PUT"), "/config/test": ("POST",), "/config/reload": ("POST",)}
+ROUTES = {
+    "/config": ("GET", "PUT"),
+    "/config/test": ("POST",),
+    "/config/reload": ("POST",),
+    "/index": ("POST",),
+    "/index/status": ("GET",),
+}
 
 Reply = tuple[int, dict[str, Any]]
 Factory = Callable[[EmbedSettings, str | None], Embedder]
@@ -73,6 +83,11 @@ class Runtime(Protocol):
     store: Store
 
     def swap(self, embedder: Embedder) -> None: ...
+
+    # (started, status): started is False when a run already goes here or another process holds the index lock
+    def start_index(self) -> tuple[bool, dict[str, Any]]: ...
+
+    def index_status(self) -> dict[str, Any]: ...
 
 
 def count_vectors(store: Store, emb: Embedder) -> int:
@@ -222,6 +237,10 @@ class SettingsApi:
         if not hmac.compare_digest(h.get("x-embed-token", "").encode(), self._token):
             return 401, {"error": "missing or wrong X-Embed-Token (the token is in serve.token)"}
         try:
+            if path == "/index/status":
+                return 200, rt.index_status()
+            if path == "/index":
+                return self._index(read_body, rt)
             if path == "/config/reload":
                 return self._reload(rt)
             if method == "GET":
@@ -324,6 +343,17 @@ class SettingsApi:
     def _reload(self, rt: Runtime) -> Reply:
         with rt.lock:
             return self._apply(rt)
+
+    def _index(self, read_body: Callable[[], bytes], rt: Runtime) -> Reply:
+        raw = read_body()
+        if raw.strip():  # no body is the usual call; a body, if any, must be an object ({})
+            self._json(lambda: raw)
+        started, status = rt.start_index()
+        if started:
+            return 202, status
+        if status["state"] == "running":
+            return 409, {"error": "an index run is already going; watch it with GET /index/status", "state": "running"}
+        return 409, {"error": "another process (the command line or the watcher) is indexing; try again when it is done", "state": "busy"}
 
     # ---------------------------------------------------------------- write
 

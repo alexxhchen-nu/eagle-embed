@@ -4,7 +4,9 @@ import { debounce } from "@/lib/api";
 import { t } from "@/lib/translate";
 import { useCalmGlassWhileScrolling } from "@/lib/useCalmGlass";
 import { useSearch } from "@/lib/useSearch";
+import { useIndex } from "@/lib/useIndex";
 import { icon } from "@/components/icons";
+import { IndexButton, IndexNotice } from "@/components/IndexControl";
 import { ResultCard } from "@/components/ResultCard";
 import { SettingsModal } from "@/components/SettingsModal";
 import { StateView } from "@/components/StateView";
@@ -15,6 +17,7 @@ const BAR = 44;
 
 export default function App() {
     const s = useSearch();
+    const index = useIndex({ base: s.base, onFinished: s.checkHealth });
     const [q, setQ] = useState("");
     const [settings, setSettings] = useState(false);
     const root = useRef<HTMLDivElement>(null);
@@ -117,6 +120,7 @@ export default function App() {
                                         {icon("close")}
                                     </button>
                                 )}
+                                <IndexButton index={index} />
                                 <StatusBadge health={s.health} />
                             </span>
                         }
@@ -125,6 +129,8 @@ export default function App() {
                 </form>
                 <Button size="sm" icon={icon("settings")} aria-label={t("settings.open")} onClick={() => setSettings(true)} />
             </div>
+
+            <IndexNotice index={index} base={s.base} />
 
             <SettingsModal
                 open={settings}

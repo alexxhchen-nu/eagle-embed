@@ -2,17 +2,15 @@
 from __future__ import annotations
 
 import argparse
-import contextlib
 import sys
-import time
-from pathlib import Path
-from typing import IO
 
 from .check import run_check
 from .config import ConfigError, Settings, config_path, load, read_secret, secrets_path, token_path
 from .embedder import make_embedder
+from .index_job import IndexJob
 from .indexer import Indexer
 from .library import EagleApi
+from .lock import one_index_at_a_time
 from .searcher import Searcher
 from .serve import Service, make_server
 from .settings_api import SettingsApi, ensure_token
@@ -23,39 +21,6 @@ from .types import Ambiguous, EmbedderError, Hit, IndexEmpty, LibraryUnavailable
 def _print(hits: list[Hit]) -> None:
     for h in hits:
         print(f"{h.score:.3f}  {h.name}  eagle://item/{h.id}")
-
-
-def _lock(f: IO[bytes]) -> None:
-    """Take an exclusive lock on the open file without waiting; raises OSError when someone else holds it."""
-    if sys.platform == "win32":
-        import msvcrt
-
-        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-    else:
-        import fcntl
-
-        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-
-
-@contextlib.contextmanager
-def one_index_at_a_time(db: Path, wait: float = 1200):
-    """Indexing has three doorbells now (the library watcher, the logon and wake-up catch-up, you by hand),
-    and two syncs against one store must never overlap. The later one waits for the earlier one, which leaves it
-    nothing to do. The lock lives next to the database and is released when the process ends, even if it crashes."""
-    end, told = time.monotonic() + wait, False
-    with open(Path(db).with_name(Path(db).name + ".lock"), "a+b") as f:
-        while True:
-            try:
-                _lock(f)
-                break
-            except OSError:
-                if time.monotonic() >= end:
-                    sys.exit("another index run is still going; gave up waiting for it")
-                if not told:
-                    print("another index run is going; waiting for it to finish", flush=True)
-                    told = True
-                time.sleep(min(2, max(0.05, end - time.monotonic())))
-        yield
 
 
 def cmd_index(args: argparse.Namespace, cfg: Settings) -> None:
@@ -113,7 +78,8 @@ def cmd_serve(args: argparse.Namespace, cfg: Settings) -> None:
     emb = make_embedder(cfg.embed)
     store = SqliteStore(cfg.db_path)
     tokens = token_path()
-    service = Service(Searcher(emb, store), emb, store, EagleApi(cfg.eagle_url), SettingsApi(ensure_token(tokens)))
+    eagle = EagleApi(cfg.eagle_url)
+    service = Service(Searcher(emb, store), emb, store, eagle, SettingsApi(ensure_token(tokens)), IndexJob(eagle, cfg.db_path))
     port = args.port or cfg.port
     try:
         server = make_server(service, cfg.host, port)

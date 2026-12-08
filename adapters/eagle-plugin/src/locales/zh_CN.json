@@ -123,5 +123,20 @@
   "progress": {
     "elapsed": "已等待 {s} 秒",
     "slow": "比平时慢：服务可能仍在启动，或嵌入接口响应较慢。"
+  },
+  "index": {
+    "button": "索引新图片",
+    "started": "已开始索引",
+    "reading": "正在读取素材库…",
+    "progress": "正在嵌入 {done} / {todo}",
+    "done": "已添加 {n} 张新图片",
+    "doneOne": "已添加 1 张新图片",
+    "nothing": "没有新图片",
+    "unread": "{n} 张无法读取",
+    "failEagle": "Eagle 没有响应。请重启 Eagle 后再试。",
+    "failEmbedder": "嵌入服务商拒绝了请求。请检查模型设置。",
+    "failOther": "索引因出错而中止，请再试一次。",
+    "busy": "另一个索引任务正在运行，请稍后再试。",
+    "dismiss": "关闭"
   }
 }

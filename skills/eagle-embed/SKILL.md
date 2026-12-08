@@ -48,6 +48,8 @@ cosine similarity; in this library the top hits sit around 0.6 for text queries 
 
 Run `index` when something happens, not on a timer: when a new image appears in the library (a directory watcher), at logon, after the PC wakes from sleep, or by hand. It skips every image it already embedded, so a run with nothing new costs no API calls, and two runs at once are safe: the later one waits for the earlier one (a lock file next to the database).
 
+The Eagle plugin window has an **Index new images** button for the same thing without a terminal: it asks the running `serve` to start one `index` run (`POST /index`, token in `serve.token`) and shows how many images are done (`GET /index/status`). `serve` must be running, and so must Eagle. If the command line or the watcher is already indexing, the button reports that and starts nothing; if Eagle or the embedding provider fails, it says which one. Pressing it with nothing new is free.
+
 ## Do not
 
 - Do not change the provider, model or dimension without re-running `index`: one database holds one embedding space, and searches report an empty index until it is rebuilt.

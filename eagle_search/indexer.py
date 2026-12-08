@@ -1,11 +1,14 @@
 """Indexer: keeps the Store in step with the Library.
 
 Interface
-  sync(limit=None, log=None, warn=None) -> Report
+  sync(limit=None, log=None, warn=None, progress=None) -> Report
     Idempotent. Embeds only images that are new or whose content signature, model or dimension
     changed; drops images that left the library; refreshes display names without re-embedding.
     Commits after every batch, so an interrupted run loses at most one batch.
     Callers must not run two syncs against one Store at the same time.
+    progress(done, todo), when given, is called once right after the work is known (done=0, todo = images
+    that will be embedded, after `limit`) and after every committed batch (done = vectors stored so far in
+    this run). Images that cannot be read are never counted in `done`, so done may end below todo.
 Errors: LibraryUnavailable / EmbedderError propagate; vectors already stored are kept.
 """
 from __future__ import annotations
@@ -29,6 +32,7 @@ class Indexer:
         limit: int | None = None,
         log: Callable[[str], None] | None = None,
         warn: Callable[[str], None] | None = None,
+        progress: Callable[[int, int], None] | None = None,
     ) -> Report:
         log = log or (lambda _s: None)
         warn = warn or (lambda _s: None)
@@ -44,6 +48,8 @@ class Indexer:
         log(f"{len(images)} images, {len(todo)} to embed, {len(gone)} removed")
         if limit:
             todo = todo[:limit]
+        if progress:
+            progress(0, len(todo))
         for s in range(0, len(todo), self._batch):
             refs: list[ImageRef] = []
             blobs: list[bytes] = []
@@ -60,5 +66,7 @@ class Indexer:
             self._store.put([Row(r, want[0], want[1], v) for r, v in zip(refs, vecs)])
             report.embedded += len(refs)
             log(f"  {report.embedded}/{len(todo)}")
+            if progress:
+                progress(report.embedded, len(todo))
         log("done")
         return report

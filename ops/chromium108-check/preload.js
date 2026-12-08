@@ -37,10 +37,15 @@ const demoItems = NAMES.map((name, i) => ({ id: "demo" + i, name, thumbnailURL: 
 const cur = () => window.__REAL_ITEMS__ || demoItems;
 
 const json = (o) => new Response(JSON.stringify(o), { status: 200, headers: { "Content-Type": "application/json" } });
+// The index button: POST /index starts a run and GET /index/status reports whatever a shot script put in window.__INDEX__.
+const idleIndex = { state: "idle", total: 924, todo: 0, embedded: 0, failed: 0, removed: 0, reason: null, error: null, finished_at: null };
+const indexNow = () => window.__INDEX__ || idleIndex;
 const of = window.fetch.bind(window);
 window.fetch = (u, o) => {
   const url = String(u);
   if (url.includes("/config")) return Promise.resolve(json(cfg));
+  if (demo && url.includes("/index/status")) return Promise.resolve(json(indexNow()));
+  if (demo && /\/index$/.test(url) && o && o.method === "POST") return Promise.resolve(new Response(JSON.stringify(indexNow()), { status: 202, headers: { "Content-Type": "application/json" } }));
   if (demo && url.includes("/health")) return Promise.resolve(json({ model: "gemini-embedding-2", dim: 1536, vectors: 924, eagle: true }));
   if (demo && /\/(search|like)\?/.test(url)) return Promise.resolve(json({ results: cur().map((it, i) => ({ id: it.id, score: it.score ?? 0.82 - i * 0.025 })) }));
   return of(u, o);

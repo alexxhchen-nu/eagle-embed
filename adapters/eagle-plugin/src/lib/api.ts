@@ -217,6 +217,61 @@ export function saveConfig(f: FetchFn, base: string, token: string, embed: Embed
     return call<SaveReply>(f, configUrl(base), jsonRequest("PUT", token, configBody(embed, apiKey)));
 }
 
+/* ---- Index runs: the token-protected POST /index and GET /index/status ---- */
+
+export type IndexState = "idle" | "running" | "done" | "failed" | "busy";
+
+/** Why a run failed: Eagle's local API did not answer, the embedding provider refused, or anything else. */
+export type IndexFailure = "eagle" | "embedder" | "other";
+
+export interface IndexStatus {
+    state: IndexState;
+    /** Images in the library. */
+    total: number;
+    /** How many needed embedding when the run started. */
+    todo: number;
+    /** Done so far. */
+    embedded: number;
+    /** Thumbnails that could not be read. */
+    failed: number;
+    /** Vectors dropped for images that left the library. */
+    removed: number;
+    reason: IndexFailure | null;
+    error: string | null;
+    /** Epoch seconds. */
+    finished_at: number | null;
+}
+
+/** The 409 body of POST /index: `running` is a run in this service, `busy` is another process (CLI, watcher) holding the index lock. */
+export interface IndexConflict {
+    error: string;
+    state: "running" | "busy";
+}
+
+export function indexUrl(base: string): string {
+    return `${base}/index`;
+}
+
+export function indexStatusUrl(base: string): string {
+    return `${base}/index/status`;
+}
+
+/** Starts one index run. 202 carries the status (`running`); 409 comes back as a failed Outcome whose body is an IndexConflict. */
+export function startIndex(f: FetchFn, base: string, token: string): Promise<Outcome<IndexStatus | IndexConflict>> {
+    return call<IndexStatus | IndexConflict>(f, indexUrl(base), jsonRequest("POST", token));
+}
+
+export function getIndexStatus(f: FetchFn, base: string, token: string): Promise<Outcome<IndexStatus>> {
+    return call<IndexStatus>(f, indexStatusUrl(base), jsonRequest("GET", token));
+}
+
+/** `running` or `busy` when the outcome is the 409 of POST /index; null for anything else. */
+export function conflictState(outcome: Outcome<unknown>): IndexConflict["state"] | null {
+    if (outcome.status !== 409) return null;
+    const state = (outcome.body as { state?: unknown } | null)?.state;
+    return state === "running" || state === "busy" ? state : null;
+}
+
 /** Hits from a serve reply joined with the Eagle items, in the service's order; hits Eagle no longer has are dropped. */
 export function joinHits(hits: Hit[] | null | undefined, items: EagleItem[] | null | undefined): JoinedHit[] {
     const byId = new Map<string, EagleItem>();

@@ -184,3 +184,63 @@ test("an unreachable service is reported as such on /config too", async () => {
     const r = await API.getConfig(() => Promise.reject(new TypeError("Failed to fetch")), "http://h", "t");
     assert.deepEqual([r.ok, r.status, r.message], [false, 0, "unreachable"]);
 });
+
+/* ---- /index routes ---- */
+
+const RUNNING: API.IndexStatus = { state: "running", total: 120, todo: 40, embedded: 0, failed: 0, removed: 0, reason: null, error: null, finished_at: null };
+
+test("index urls sit next to the other routes", () => {
+    assert.equal(API.indexUrl("http://h"), "http://h/index");
+    assert.equal(API.indexStatusUrl("http://h"), "http://h/index/status");
+});
+
+test("starting a run is a POST with the token and no body; the 202 status is returned", async () => {
+    const { fetchFn, calls } = recorder(202, RUNNING);
+    const r = await API.startIndex(fetchFn, "http://h", "tok");
+    assert.deepEqual([calls[0].url, calls[0].init?.method, calls[0].init?.headers?.["X-Embed-Token"], calls[0].init?.body], ["http://h/index", "POST", "tok", undefined]);
+    assert.equal(r.ok, true);
+    assert.equal(r.status, 202);
+    assert.deepEqual(r.body, RUNNING);
+    assert.equal(API.conflictState(r), null);
+});
+
+test("status is a GET with the token; every field of the contract comes through", async () => {
+    const failed: API.IndexStatus = { ...RUNNING, state: "failed", embedded: 12, reason: "eagle", error: "Eagle did not answer", finished_at: 1765000000.5 };
+    const { fetchFn, calls } = recorder(200, failed);
+    const r = await API.getIndexStatus(fetchFn, "http://h", "tok");
+    assert.deepEqual([calls[0].url, calls[0].init?.method, calls[0].init?.headers?.["X-Embed-Token"]], ["http://h/index/status", "GET", "tok"]);
+    assert.deepEqual(r.body, failed);
+});
+
+test("a 409 is a failed Outcome the UI can read: running means a run goes here, busy means another process holds the lock", async () => {
+    for (const state of ["running", "busy"] as const) {
+        const body = { error: state === "running" ? "an index run is already going" : "another process is indexing", state };
+        const r = await API.startIndex(recorder(409, body).fetchFn, "http://h", "tok");
+        assert.equal(r.ok, false);
+        assert.equal(r.status, 409);
+        assert.equal(r.message, body.error);
+        assert.equal(API.conflictState(r), state);
+    }
+});
+
+test("conflictState ignores other statuses and bodies without a known state", async () => {
+    assert.equal(API.conflictState(await API.startIndex(recorder(500, { error: "boom", state: "running" }).fetchFn, "http://h", "t")), null);
+    assert.equal(API.conflictState(await API.startIndex(recorder(409, { error: "x" }).fetchFn, "http://h", "t")), null);
+    assert.equal(API.conflictState(await API.startIndex(recorder(409, { error: "x", state: "done" }).fetchFn, "http://h", "t")), null);
+});
+
+test("without a token no header is sent, and the service's 401 is reported", async () => {
+    const { fetchFn, calls } = recorder(401, { error: "invalid token" });
+    const r = await API.startIndex(fetchFn, "http://h", "");
+    assert.equal(calls[0].init?.headers?.["X-Embed-Token"], undefined);
+    assert.equal(r.ok, false);
+    assert.equal(r.status, 401);
+    assert.match(r.message, /access token is missing or wrong/);
+    const s = await API.getIndexStatus(recorder(401, { error: "invalid token" }).fetchFn, "http://h", "");
+    assert.equal(s.status, 401);
+});
+
+test("an unreachable service is reported as such on /index too", async () => {
+    const r = await API.startIndex(() => Promise.reject(new TypeError("Failed to fetch")), "http://h", "t");
+    assert.deepEqual([r.ok, r.status, r.message], [false, 0, "unreachable"]);
+});
