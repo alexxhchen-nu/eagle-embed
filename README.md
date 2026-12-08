@@ -127,18 +127,21 @@ Eagle 4.0 运行的是 Electron 22（Chromium 108），比你的浏览器旧。[
 
 这个项目站在下面这些作品上。没有它们就不会是现在的样子，感谢每一位作者：
 
-| 用在哪 | 作品 | 许可证 |
-|---|---|---|
-| 🔵 **点阵动画和这份文档的点阵图标** | [Dots Engine](https://dotsengine.dev)（Dobroslav Radosavljevič）：点阵引擎，插件里的搜索中（雷达）、出错（叉）、空状态（闪光）三种点阵动画都出自它。文档里的点阵图标是我们**按它的风格手绘**的，不是它引擎的输出 | MIT + Commons Clause（可免费使用和分发，**不可出售**） |
-| 🎨 **所有图标** | [Kubai Icons](https://github.com/kubai087/kubai-icons)（枯白 Kubai087 和贡献者）：插件里用的双色和线性图标，这份文档里的蓝色图标也是 | MIT |
-| 🪟 **玻璃界面** | [Glisse](https://github.com/0kzh/glisse)（Kelvin Zhang）：窗口、按钮、输入框、开关、分段控件的折射玻璃质感 | MIT |
-| ✨ **动效组件** | [beUI](https://beui.dev)（Saurabh Chauhan，[源码](https://github.com/starc007/ui-components)）：动画徽章、刷新按钮、文字变形、文字揭示、文字微光、提示气泡 | MIT |
-| 🧱 **组件底座** | [@ui-sdk/core 和 @ui-sdk/react](https://github.com/vercel-labs/ui)（Vercel Labs）：Dots Engine 依赖的原语 | Apache-2.0 |
-| 🔤 **字体** | [Cal Sans](https://github.com/calcom/font)（Cal.com，经由 [Fontsource](https://fontsource.org/fonts/cal-sans)） | SIL OFL 1.1 |
-| ⚛️ **运行时与基础库** | [React](https://react.dev)、[Motion](https://motion.dev)（所有动画）、[Lucide](https://lucide.dev)（动画徽章里的图标）、[Floating UI](https://floating-ui.com)（提示气泡的定位）、[clsx](https://github.com/lukeed/clsx)、[tailwind-merge](https://github.com/dcastil/tailwind-merge)；构建用 [Vite](https://vite.dev) 和 [Tailwind CSS](https://tailwindcss.com) | MIT / ISC |
-| 🧠 **嵌入模型** | [Google Gemini Embedding 2](https://ai.google.dev/gemini-api/docs/embeddings) 和 [Jina Embeddings](https://jina.ai/embeddings/)：把图片和文字变成向量 | 各服务商条款 |
-| 🖼️ **封面海报图** | 由 Google 的 Gemini 图像模型生成（提示词在 `assets/readme/source/hero-prompt.txt`）；README 里的截图是真实检索结果，缩略图已模糊处理，版权归原作者 | 生成内容 |
-| 🧪 **测试环境** | [Electron](https://www.electronjs.org) 22.3.7：和 Eagle 4.0 同一版 Chromium 108，用来验证布局 | MIT |
+<table>
+<thead><tr><th align="left" valign="middle">用在哪</th><th align="left" valign="middle">作品</th><th align="left" valign="middle">许可证</th></tr></thead>
+<tbody>
+<tr><td valign="middle" nowrap>🔵 <b>点阵动画和这份文档的点阵图标</b></td><td valign="middle"><a href="https://dotsengine.dev">Dots Engine</a>（Dobroslav Radosavljevič）：点阵引擎，插件里的搜索中（雷达）、出错（叉）、空状态（闪光）三种点阵动画都出自它。文档里的点阵图标是我们<b>按它的风格手绘</b>的，不是它引擎的输出</td><td valign="middle">MIT + Commons Clause（可免费使用和分发，<b>不可出售</b>）</td></tr>
+<tr><td valign="middle" nowrap>🎨 <b>所有图标</b></td><td valign="middle"><a href="https://github.com/kubai087/kubai-icons">Kubai Icons</a>（枯白 Kubai087 和贡献者）：插件里用的双色和线性图标，这份文档里的蓝色图标也是</td><td valign="middle">MIT</td></tr>
+<tr><td valign="middle" nowrap>🪟 <b>玻璃界面</b></td><td valign="middle"><a href="https://github.com/0kzh/glisse">Glisse</a>（Kelvin Zhang）：窗口、按钮、输入框、开关、分段控件的折射玻璃质感</td><td valign="middle">MIT</td></tr>
+<tr><td valign="middle" nowrap>✨ <b>动效组件</b></td><td valign="middle"><a href="https://beui.dev">beUI</a>（Saurabh Chauhan，<a href="https://github.com/starc007/ui-components">源码</a>）：动画徽章、刷新按钮、文字变形、文字揭示、文字微光、提示气泡</td><td valign="middle">MIT</td></tr>
+<tr><td valign="middle" nowrap>🧱 <b>组件底座</b></td><td valign="middle"><a href="https://github.com/vercel-labs/ui">@ui-sdk/core 和 @ui-sdk/react</a>（Vercel Labs）：Dots Engine 依赖的原语</td><td valign="middle">Apache-2.0</td></tr>
+<tr><td valign="middle" nowrap>🔤 <b>字体</b></td><td valign="middle"><a href="https://github.com/calcom/font">Cal Sans</a>（Cal.com，经由 <a href="https://fontsource.org/fonts/cal-sans">Fontsource</a>）</td><td valign="middle">SIL OFL 1.1</td></tr>
+<tr><td valign="middle" nowrap>⚛️ <b>运行时与基础库</b></td><td valign="middle"><a href="https://react.dev">React</a>、<a href="https://motion.dev">Motion</a>（所有动画）、<a href="https://lucide.dev">Lucide</a>（动画徽章里的图标）、<a href="https://floating-ui.com">Floating UI</a>（提示气泡的定位）、<a href="https://github.com/lukeed/clsx">clsx</a>、<a href="https://github.com/dcastil/tailwind-merge">tailwind-merge</a>；构建用 <a href="https://vite.dev">Vite</a> 和 <a href="https://tailwindcss.com">Tailwind CSS</a></td><td valign="middle">MIT / ISC</td></tr>
+<tr><td valign="middle" nowrap>🧠 <b>嵌入模型</b></td><td valign="middle"><a href="https://ai.google.dev/gemini-api/docs/embeddings">Google Gemini Embedding 2</a> 和 <a href="https://jina.ai/embeddings/">Jina Embeddings</a>：把图片和文字变成向量</td><td valign="middle">各服务商条款</td></tr>
+<tr><td valign="middle" nowrap>🖼️ <b>封面海报图</b></td><td valign="middle">由 Google 的 Gemini 图像模型生成（提示词在 <code>assets/readme/source/hero-prompt.txt</code>）；README 里的截图是真实检索结果，缩略图已模糊处理，版权归原作者</td><td valign="middle">生成内容</td></tr>
+<tr><td valign="middle" nowrap>🧪 <b>测试环境</b></td><td valign="middle"><a href="https://www.electronjs.org">Electron</a> 22.3.7：和 Eagle 4.0 同一版 Chromium 108，用来验证布局</td><td valign="middle">MIT</td></tr>
+</tbody>
+</table>
 
 完整的许可证原文见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，随插件一起分发。
 

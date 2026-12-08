@@ -127,18 +127,21 @@ Eagle 4.0 runs Electron 22 (Chromium 108), older than your browser. [AGENTS.md](
 
 This project stands on the work below. It would not look like this without it, and thanks go to every author:
 
-| Used for | Work | License |
-|---|---|---|
-| 🔵 **Dot-matrix animations and this page's dot icons** | [Dots Engine](https://dotsengine.dev) (Dobroslav Radosavljevič): the dot-matrix engine. The plugin's searching (radar), error (cross) and empty-state (sparkle) animations come from it. The dot icons on this page are **hand-drawn in its style**, not output of its engine | MIT + Commons Clause (free to use and give away, **not to sell**) |
-| 🎨 **All icons** | [Kubai Icons](https://github.com/kubai087/kubai-icons) (Kubai087 and contributors): the duotone and line icons in the plugin, and the blue icons on this page | MIT |
-| 🪟 **The glass UI** | [Glisse](https://github.com/0kzh/glisse) (Kelvin Zhang): the refractive glass of the window, buttons, input, switch and segmented control | MIT |
-| ✨ **Motion components** | [beUI](https://beui.dev) (Saurabh Chauhan, [source](https://github.com/starc007/ui-components)): animated badge, refresh button, text morph, text reveal, text shimmer, tooltip | MIT |
-| 🧱 **Component base** | [@ui-sdk/core and @ui-sdk/react](https://github.com/vercel-labs/ui) (Vercel Labs): the primitives Dots Engine builds on | Apache-2.0 |
-| 🔤 **Font** | [Cal Sans](https://github.com/calcom/font) (Cal.com, via [Fontsource](https://fontsource.org/fonts/cal-sans)) | SIL OFL 1.1 |
-| ⚛️ **Runtime and libraries** | [React](https://react.dev), [Motion](https://motion.dev) (all animation), [Lucide](https://lucide.dev) (icons in the animated badge), [Floating UI](https://floating-ui.com) (tooltip placement), [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/dcastil/tailwind-merge); built with [Vite](https://vite.dev) and [Tailwind CSS](https://tailwindcss.com) | MIT / ISC |
-| 🧠 **Embedding models** | [Google Gemini Embedding 2](https://ai.google.dev/gemini-api/docs/embeddings) and [Jina Embeddings](https://jina.ai/embeddings/): turn images and text into vectors | each provider's terms |
-| 🖼️ **Cover poster art** | Generated with Google's Gemini image model (prompt in `assets/readme/source/hero-prompt.txt`); the screenshots in this README are real search results with the thumbnails blurred; copyright stays with the original artists | generated |
-| 🧪 **Test environment** | [Electron](https://www.electronjs.org) 22.3.7: the same Chromium 108 as Eagle 4.0, used to verify the layout | MIT |
+<table>
+<thead><tr><th align="left" valign="middle">Used for</th><th align="left" valign="middle">Work</th><th align="left" valign="middle">License</th></tr></thead>
+<tbody>
+<tr><td valign="middle" nowrap>🔵 <b>Dot-matrix animations and this page's dot icons</b></td><td valign="middle"><a href="https://dotsengine.dev">Dots Engine</a> (Dobroslav Radosavljevič): the dot-matrix engine. The plugin's searching (radar), error (cross) and empty-state (sparkle) animations come from it. The dot icons on this page are <b>hand-drawn in its style</b>, not output of its engine</td><td valign="middle">MIT + Commons Clause (free to use and give away, <b>not to sell</b>)</td></tr>
+<tr><td valign="middle" nowrap>🎨 <b>All icons</b></td><td valign="middle"><a href="https://github.com/kubai087/kubai-icons">Kubai Icons</a> (Kubai087 and contributors): the duotone and line icons in the plugin, and the blue icons on this page</td><td valign="middle">MIT</td></tr>
+<tr><td valign="middle" nowrap>🪟 <b>The glass UI</b></td><td valign="middle"><a href="https://github.com/0kzh/glisse">Glisse</a> (Kelvin Zhang): the refractive glass of the window, buttons, input, switch and segmented control</td><td valign="middle">MIT</td></tr>
+<tr><td valign="middle" nowrap>✨ <b>Motion components</b></td><td valign="middle"><a href="https://beui.dev">beUI</a> (Saurabh Chauhan, <a href="https://github.com/starc007/ui-components">source</a>): animated badge, refresh button, text morph, text reveal, text shimmer, tooltip</td><td valign="middle">MIT</td></tr>
+<tr><td valign="middle" nowrap>🧱 <b>Component base</b></td><td valign="middle"><a href="https://github.com/vercel-labs/ui">@ui-sdk/core and @ui-sdk/react</a> (Vercel Labs): the primitives Dots Engine builds on</td><td valign="middle">Apache-2.0</td></tr>
+<tr><td valign="middle" nowrap>🔤 <b>Font</b></td><td valign="middle"><a href="https://github.com/calcom/font">Cal Sans</a> (Cal.com, via <a href="https://fontsource.org/fonts/cal-sans">Fontsource</a>)</td><td valign="middle">SIL OFL 1.1</td></tr>
+<tr><td valign="middle" nowrap>⚛️ <b>Runtime and libraries</b></td><td valign="middle"><a href="https://react.dev">React</a>, <a href="https://motion.dev">Motion</a> (all animation), <a href="https://lucide.dev">Lucide</a> (icons in the animated badge), <a href="https://floating-ui.com">Floating UI</a> (tooltip placement), <a href="https://github.com/lukeed/clsx">clsx</a>, <a href="https://github.com/dcastil/tailwind-merge">tailwind-merge</a>; built with <a href="https://vite.dev">Vite</a> and <a href="https://tailwindcss.com">Tailwind CSS</a></td><td valign="middle">MIT / ISC</td></tr>
+<tr><td valign="middle" nowrap>🧠 <b>Embedding models</b></td><td valign="middle"><a href="https://ai.google.dev/gemini-api/docs/embeddings">Google Gemini Embedding 2</a> and <a href="https://jina.ai/embeddings/">Jina Embeddings</a>: turn images and text into vectors</td><td valign="middle">each provider's terms</td></tr>
+<tr><td valign="middle" nowrap>🖼️ <b>Cover poster art</b></td><td valign="middle">Generated with Google's Gemini image model (prompt in <code>assets/readme/source/hero-prompt.txt</code>); the screenshots in this README are real search results with the thumbnails blurred; copyright stays with the original artists</td><td valign="middle">generated</td></tr>
+<tr><td valign="middle" nowrap>🧪 <b>Test environment</b></td><td valign="middle"><a href="https://www.electronjs.org">Electron</a> 22.3.7: the same Chromium 108 as Eagle 4.0, used to verify the layout</td><td valign="middle">MIT</td></tr>
+</tbody>
+</table>
 
 Full license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), shipped inside the plugin.
 

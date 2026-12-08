@@ -73,8 +73,11 @@ app.whenReady().then(async () => {
     return;
   }
   if (process.env.SHOT_SET === "covers") {
-    for (const [locale, text] of Object.entries(COVER_QUERY)) {
+    // SHOT_LOCALE limits the run to one locale (a slow machine may not finish all four inside a deadline).
+    for (const [locale, text] of Object.entries(COVER_QUERY).filter(([l]) => !process.env.SHOT_LOCALE || l === process.env.SHOT_LOCALE)) {
       const typeQuery = async (win, ev) => {
+        // REAL_RESULTS (a JSON file keyed by locale) swaps in real, already blurred results; without it the covers use generated demo art.
+        if (process.env.REAL_RESULTS) await ev(`window.__REAL_ITEMS__ = ${JSON.stringify(JSON.parse(fs.readFileSync(process.env.REAL_RESULTS, "utf8"))[locale])}`);
         await ev(`document.querySelector("input").focus()`);
         win.webContents.insertText(text);
         await sleep(200);

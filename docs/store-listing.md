@@ -2,7 +2,7 @@
 
 Copy for the submission form. Limits come from Eagle's Review Criteria (Store Listing Copy): name at most 30 characters and 6 words,
 short description at most 200 characters in English and 100 in Simplified Chinese. `ops/package-release.ps1` builds the file to upload;
-`docs/assets/store/cover-<locale>.png` are the covers (the real window, one per locale, generated demo images only).
+`docs/assets/store/cover-<locale>.png` are the covers (the real window, one per locale, with real search results whose thumbnails are blurred to 16 px so no artwork is recognisable; names are neutral).
 
 Support contact: https://github.com/alexxhchen-nu/eagle-embed/issues
 
