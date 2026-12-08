@@ -1,6 +1,6 @@
 [project]
 name = "eagle-embed"
-version = "0.1.1"
+version = "0.1.2"
 description = "Semantic search for an Eagle library."
 requires-python = ">=3.11"
 dependencies = [
