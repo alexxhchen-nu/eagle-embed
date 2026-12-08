@@ -46,7 +46,7 @@ cosine similarity; in this library the top hits sit around 0.6 for text queries 
 
 ## Automatic indexing
 
-Run `index` on a schedule (for example a Windows scheduled task every 15 minutes). It skips every image it already embedded, so a pass with nothing new costs no API calls.
+Run `index` when something happens, not on a timer: when a new image appears in the library (a directory watcher), at logon, after the PC wakes from sleep, or by hand. It skips every image it already embedded, so a run with nothing new costs no API calls, and two runs at once are safe: the later one waits for the earlier one (a lock file next to the database).
 
 ## Do not
 
