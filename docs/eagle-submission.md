@@ -7,7 +7,7 @@ Everything the submission needs, in the order you use it. The copy for every for
 | What | File | Check |
 |---|---|---|
 | Plugin package | `release/eagle-embed-search-0.1.1.eagleplugin` (357 KB) | SHA-256 matches `release/SHA256SUMS.txt`; downloaded from the published GitHub release v0.1.1 |
-| Icon | inside the package: `logo.png`, 320 x 320, rounded square, transparent corners | filled artwork with rounded corners; no stretching |
+| Icon | inside the package: `logo.png`, 320 x 320, white dot-matrix magnifier on a black rounded square, transparent corners | filled artwork with rounded corners; no stretching |
 | Covers, one per locale | `docs/assets/store/cover-en.png`, `cover-zh_CN.png`, `cover-zh_TW.png`, `cover-ja_JP.png` (1614 x 1089 each) | real plugin window in Eagle's own Chromium 108, query written in that locale |
 
 `release/` also holds the Flow Launcher zip. Do not upload that one to Eagle.
