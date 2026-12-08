@@ -1,4 +1,4 @@
-# Eagle Plugin Center listing (v0.1.0)
+# Eagle Plugin Center listing (v0.1.1)
 
 Copy for the submission form. Limits come from Eagle's Review Criteria (Store Listing Copy): name at most 30 characters and 6 words,
 short description at most 200 characters in English and 100 in Simplified Chinese. `ops/package-release.ps1` builds the file to upload;
@@ -44,7 +44,7 @@ Embed Search finds images in your Eagle library by what they look like. Type "re
 
 **Model:** Gemini Embedding 2 is tested end to end. Jina is implemented and unit-tested but has not yet been run against the live Jina API.
 
-**Changelog:** Initial release.
+**Changelog:** New "Index new images" button next to the indexed count: embeds images you added since the last run, with progress and clear errors, without a terminal.
 
 ## zh_CN
 
@@ -70,7 +70,7 @@ Embed Search finds images in your Eagle library by what they look like. Type "re
 
 **模型：** Gemini Embedding 2 已完整测试。Jina 已实现并通过单元测试，但还没有在真实的 Jina 接口上跑过。
 
-**更新日志：** 首次发布。
+**更新日志：** 搜索框旁新增"索引新图"按钮：不用开终端，就能为新添加的图片建立索引，并显示进度和明确的错误提示。
 
 ## zh_TW
 
@@ -96,7 +96,7 @@ Embed Search finds images in your Eagle library by what they look like. Type "re
 
 **模型：** Gemini Embedding 2 已完整測試。Jina 已實作並通過單元測試，但尚未在真實的 Jina 介面上執行過。
 
-**更新日誌：** 首次發布。
+**更新日誌：** 搜尋框旁新增「索引新圖」按鈕：不用開終端機，就能為新增的圖片建立索引，並顯示進度與明確的錯誤提示。
 
 ## ja_JP
 
@@ -122,4 +122,4 @@ Embed Search finds images in your Eagle library by what they look like. Type "re
 
 **モデル:** Gemini Embedding 2 は一通り動作確認済みです。Jina は実装と単体テストが済んでいますが、実際の Jina API ではまだ動かしていません。
 
-**変更履歴:** 初回リリース。
+**変更履歴:** 検索ボックスの横に「新しい画像をインデックス」ボタンを追加。ターミナルを使わずに新しい画像を登録でき、進捗とわかりやすいエラーを表示します。

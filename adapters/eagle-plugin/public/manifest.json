@@ -1,6 +1,6 @@
 {
     "id": "eagle-embed-search",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "platform": "all",
     "arch": "all",
     "name": "{{manifest.app.name}}",
