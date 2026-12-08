@@ -4,7 +4,7 @@ Semantic search for an Eagle library. Core in Python (`eagle_search/`), two adap
 
 ## Before you change something
 
-Read the matching note in `docs/solutions/` first. For the Eagle plugin UI that is `docs/solutions/ui-bugs/eagle-plugin-glisse-overrides-and-chromium-108.md`. After solving a problem that took more than one attempt, add a note there (the `ce-compound` skill does this).
+Read the matching note in `docs/solutions/` first. For the Eagle plugin UI that is `docs/solutions/ui-bugs/eagle-plugin-glisse-overrides-and-chromium-108.md`. For anything that indexes, triggers a run or needs Eagle's local API, read `docs/solutions/integration-issues/index-triggers-eagle-api-and-overlapping-runs.md`; before restarting `serve` or the watcher through their tasks, `docs/solutions/workflow-issues/restarting-a-task-run-service-and-verifying-it.md`. After solving a problem that took more than one attempt, add a note there (the `ce-compound` skill does this).
 
 ## Checks
 
@@ -12,6 +12,8 @@ Read the matching note in `docs/solutions/` first. For the Eagle plugin UI that 
 - Eagle plugin: `pnpm test` in `adapters/eagle-plugin`. It builds, then runs the logic, i18n, build and style tests.
 - Flow Launcher plugin: `go test` in `adapters/flow-launcher`.
 - Run Python as `python`, never `python3`; this machine's `python3` can fail under mise.
+- Index triggers are events (new image, logon, wake, the plugin button, `index` by hand), never a timer. Every caller of `index` goes through `eagle_search/lock.py`; a new trigger needs no new lock, but must treat "Eagle's API did not answer" as a normal outcome and say so in its status.
+- `ops/chromium108-check/shots.js` (run with an Electron 22 binary, environment `SHOT_SET=...`) has a `SHOT_SET=index` set (the plugin button in each state; the preload mocks `/index` and `/index/status`) and `SHOT_LOCALE` to capture one locale at a time on a loaded machine.
 
 ## Eagle plugin rules
 
