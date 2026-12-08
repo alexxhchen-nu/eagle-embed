@@ -6,6 +6,20 @@ short description at most 200 characters in English and 100 in Simplified Chines
 
 Support contact: https://github.com/alexxhchen-nu/eagle-embed/issues
 
+## Notes for the reviewer (paste into the submission notes)
+
+The plugin is a front end for a local search service, so a reviewer needs three things: the service, an embedding key, and a few images.
+Nothing here is inside the package; the package contains no key, no account and no user data.
+
+1. Install `uv` (https://docs.astral.sh/uv/) and clone https://github.com/alexxhchen-nu/eagle-embed (Windows, Eagle 4.0 or newer, Eagle running).
+2. Put the review key in `~/.config/mise/secrets.env` as `GEMINI_API_KEY=<key from the submission page>`. The key is limited to embedding calls and will be revoked after review.
+3. From the cloned folder run `uv run --script eagle_embed.py index --limit 20` (embeds 20 images, costs well under one cent), then `uv run --script eagle_embed.py serve` and leave it running.
+4. Open Embed Search in Eagle. The status line shows how many images are indexed. Type a sentence ("a red poster") and press Enter: results appear; click one and it is selected in Eagle. Select an item in Eagle and use "Similar" for search by example.
+5. Without step 3's `serve` the plugin shows "service not running" with a link to the install steps; it does not hang or crash.
+6. Settings (gear icon) > Model: change provider, model or key, press Test connection, then Save. Keys typed there go to `secrets.env`, never to the config file.
+
+Disclosure: the plugin only talks to `127.0.0.1:8737`. The service sends image thumbnails and search text to Google (or Jina), which is stated in the listing above.
+
 ## en
 
 **Name:** Embed Search
