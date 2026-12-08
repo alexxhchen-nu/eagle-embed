@@ -1,4 +1,4 @@
-# Submitting Embed Search to the Eagle Plugin Center (v0.1.2)
+# Submitting Embed Search to the Eagle Plugin Center (v0.1.3)
 
 Everything the submission needs, in the order you use it. The copy for every form field is in `docs/store-listing.md`; this page is the procedure and the evidence.
 
@@ -6,7 +6,7 @@ Everything the submission needs, in the order you use it. The copy for every for
 
 | What | File | Check |
 |---|---|---|
-| Plugin package | `release/eagle-embed-search-0.1.2.eagleplugin` (about 357 KB) | SHA-256 matches `release/SHA256SUMS.txt`; downloaded from the published GitHub release v0.1.2 |
+| Plugin package | `release/eagle-embed-search-0.1.3.eagleplugin` (about 357 KB) | SHA-256 matches `release/SHA256SUMS.txt`; downloaded from the published GitHub release v0.1.3 |
 | Icon | inside the package: `logo.png`, 320 x 320, white dot-matrix magnifier on a black rounded square, transparent corners | filled artwork with rounded corners; no stretching |
 | Covers, one per locale | `docs/assets/store/cover-en.png`, `cover-zh_CN.png`, `cover-zh_TW.png`, `cover-ja_JP.png` (1614 x 1089 each) | real plugin window in Eagle's own Chromium 108, query written in that locale |
 
@@ -49,7 +49,7 @@ Submitting publishes under your account and accepts Eagle's developer terms, so 
 
 Verified on 2026-12-08:
 
-- The package opens, holds 13 files, has `manifest.json` at the root with `id`, `name`, version 0.1.2 and `devTools: false`.
+- The package opens, holds 13 files, has `manifest.json` at the root with `id`, `name`, version 0.1.3 and `devTools: false`.
 - No `.env`, keys, caches, logs, version-control folders, nested archives or binaries in the package. Third-party licences ship as `THIRD_PARTY_NOTICES.md` and `LICENSE`.
 - The packaged script contains the new `/index/status` call, so it is the build with the button.
 - Name and description lengths (table above).

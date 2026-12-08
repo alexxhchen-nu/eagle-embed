@@ -6,7 +6,7 @@
   "Name": "Eagle Semantic Search",
   "Description": "Find images in your Eagle library by describing them, or by example (es like <name>)",
   "Author": "alexxhchen-nu",
-  "Version": "0.1.2",
+  "Version": "0.1.3",
   "Language": "executable",
   "Website": "https://github.com/alexxhchen-nu/eagle-embed",
   "IcoPath": "Images/icon.png",

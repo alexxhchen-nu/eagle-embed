@@ -1,4 +1,4 @@
-# Eagle Plugin Center listing (v0.1.2)
+# Eagle Plugin Center listing (v0.1.3)
 
 Copy for the submission form. Limits come from Eagle's Review Criteria (Store Listing Copy): name at most 30 characters and 6 words,
 short description at most 200 characters in English and 100 in Simplified Chinese. `ops/package-release.ps1` builds the file to upload;
